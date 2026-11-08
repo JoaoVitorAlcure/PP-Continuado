@@ -19,7 +19,7 @@ type FetchEmailByIdUseCaseResponse = Either<
 
 @Injectable()
 export class FetchEmailByIdUseCase {
-  constructor(private emailsRepository: EmailsRepository) { }
+  constructor(private emailsRepository: EmailsRepository) {}
 
   async execute({
     userId,

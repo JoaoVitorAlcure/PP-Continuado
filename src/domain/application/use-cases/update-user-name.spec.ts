@@ -18,8 +18,8 @@ describe('Update User Name', () => {
         {
           name: 'Fernando Pessoa',
         },
-        new UniqueEntityID('123456')
-      )
+        new UniqueEntityID('123456'),
+      ),
     )
 
     const result = await sut.execute({
@@ -37,8 +37,8 @@ describe('Update User Name', () => {
         {
           name: 'Fernando Pessoa',
         },
-        new UniqueEntityID('123456')
-      )
+        new UniqueEntityID('123456'),
+      ),
     )
 
     const result = await sut.execute({

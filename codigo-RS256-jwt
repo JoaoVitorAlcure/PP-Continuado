@@ -1,5 +1,0 @@
-openssl genpkey -algorithm RSA -out private_key.pem -pkeyopt rsa_keygen_bits:2048
-base64 -w 0 private.pem > private_key_b64.txt
-
-openssl rsa -pubout -in private.pem -out public_key.pem
-base64 -w 0 public_key.pem > public_key_b64.txt

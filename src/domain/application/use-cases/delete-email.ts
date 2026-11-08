@@ -16,7 +16,7 @@ type DeleteEmailUseCaseResponse = Either<
 
 @Injectable()
 export class DeleteEmailUseCase {
-  constructor(private emailsRepository: EmailsRepository) { }
+  constructor(private emailsRepository: EmailsRepository) {}
 
   async execute({
     senderId,

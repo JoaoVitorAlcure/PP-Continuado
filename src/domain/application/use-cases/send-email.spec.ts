@@ -11,11 +11,13 @@ let sut: SendEmailUseCase
 describe('Send Email', () => {
   beforeEach(() => {
     inMemoryUsersRepository = new InMemoryUsersRepository()
-    inMemoryEmailsRepository = new InMemoryEmailsRepository(inMemoryUsersRepository)
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUsersRepository,
+    )
 
     sut = new SendEmailUseCase(
       inMemoryEmailsRepository,
-      inMemoryUsersRepository
+      inMemoryUsersRepository,
     )
   })
 

@@ -1,9 +1,9 @@
-import { Module } from "@nestjs/common";
-import { PrismaService } from "./prisma/prisma.service";
-import { PrismaUsersRepository } from "./prisma/repositories/prisma-users-repository";
-import { PrismaEmailsRepository } from "./prisma/repositories/prisma-emails-repository";
-import { UsersRepository } from "@/domain/application/repositories/users-repository";
-import { EmailsRepository } from "@/domain/application/repositories/emails-repository";
+import { Module } from '@nestjs/common'
+import { PrismaService } from './prisma/prisma.service'
+import { PrismaUsersRepository } from './prisma/repositories/prisma-users-repository'
+import { PrismaEmailsRepository } from './prisma/repositories/prisma-emails-repository'
+import { UsersRepository } from '@/domain/application/repositories/users-repository'
+import { EmailsRepository } from '@/domain/application/repositories/emails-repository'
 
 @Module({
   providers: [
@@ -17,10 +17,6 @@ import { EmailsRepository } from "@/domain/application/repositories/emails-repos
       useClass: PrismaEmailsRepository,
     },
   ],
-  exports: [
-    PrismaService,
-    UsersRepository,
-    EmailsRepository,
-  ],
+  exports: [PrismaService, UsersRepository, EmailsRepository],
 })
-export class DataBaseModule { }
+export class DataBaseModule {}

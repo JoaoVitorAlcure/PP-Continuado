@@ -9,7 +9,6 @@ interface RegisterUserUseCaseRequest {
   name: string
   email: string
   password: string
-  profileImage?: string
 }
 
 type RegisterUserUseCaseResponse = Either<
@@ -23,14 +22,13 @@ type RegisterUserUseCaseResponse = Either<
 export class RegisterUserUseCase {
   constructor(
     private usersRepository: UsersRepository,
-    private hashGenerator: HashGenerator
-  ) { }
+    private hashGenerator: HashGenerator,
+  ) {}
 
   async execute({
     name,
     email,
     password,
-    profileImage,
   }: RegisterUserUseCaseRequest): Promise<RegisterUserUseCaseResponse> {
     const userWithSameEmail = await this.usersRepository.findByEmail(email)
 
@@ -44,7 +42,6 @@ export class RegisterUserUseCase {
       name,
       email,
       password: hashedPassword,
-      profileImage,
     })
 
     await this.usersRepository.create(user)

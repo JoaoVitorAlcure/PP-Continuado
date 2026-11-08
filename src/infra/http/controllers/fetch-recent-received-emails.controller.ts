@@ -1,14 +1,14 @@
-import { FetchRecentReceivedEmailsUseCase } from "@/domain/application/use-cases/fetch-recent-received-emails";
-import { CurrentUser } from "@/infra/auth/current-user-decorator";
-import type { TokenSchema } from "@/infra/auth/jwt.strategy";
-import { Controller, Get, HttpCode } from "@nestjs/common";
-import { EmailDetailsPresenterForReceiver } from "../presenters/email-presenter-for-receiver";
+import { FetchRecentReceivedEmailsUseCase } from '@/domain/application/use-cases/fetch-recent-received-emails'
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import { Controller, Get, HttpCode } from '@nestjs/common'
+import { EmailDetailsPresenterForReceiver } from '../presenters/email-presenter-for-receiver'
 
 @Controller('/my-emails')
-export class FetchRecenteReceivedEmailsController {
+export class FetchRecentReceivedEmailsController {
   constructor(
-    private fetchRecentReceivedEmails: FetchRecentReceivedEmailsUseCase
-  ) { }
+    private fetchRecentReceivedEmails: FetchRecentReceivedEmailsUseCase,
+  ) {}
 
   @Get()
   @HttpCode(200)
@@ -16,7 +16,7 @@ export class FetchRecenteReceivedEmailsController {
     const userId = user.sub
 
     const result = await this.fetchRecentReceivedEmails.execute({
-      receiverId: userId
+      receiverId: userId,
     })
 
     if (!result.value) {
@@ -26,6 +26,6 @@ export class FetchRecenteReceivedEmailsController {
     const emails = result.value.emails
     //const emailsPresenter = emails.map(this.emailDetailsPresenter.toHTTP)
 
-    return emails.map(email => EmailDetailsPresenterForReceiver.toHTTP(email))
+    return emails.map((email) => EmailDetailsPresenterForReceiver.toHTTP(email))
   }
 }

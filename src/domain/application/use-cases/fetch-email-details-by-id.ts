@@ -3,7 +3,7 @@ import { EmailsRepository } from '../repositories/emails-repository'
 import { ResourceNotFoundError } from './errors/resource-not-found-error'
 import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
 import { Injectable } from '@nestjs/common'
-import { EmailWithSenderReceiverNames } from '@/domain/enterprise/entities/value-objects/email-with-sender-receiver-names'
+import { EmailWithSenderReceiverNames } from '../read-models/email-with-sender-receiver-names'
 
 interface FetchEmailByIdUseCaseRequest {
   userId: string
@@ -19,7 +19,7 @@ type FetchEmailByIdUseCaseResponse = Either<
 
 @Injectable()
 export class FetchEmailDetailsByIdUseCase {
-  constructor(private emailsRepository: EmailsRepository) { }
+  constructor(private emailsRepository: EmailsRepository) {}
 
   async execute({
     userId,

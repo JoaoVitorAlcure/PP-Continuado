@@ -18,7 +18,7 @@ type UpdateUserNameUseCaseResponse = Either<
 
 @Injectable()
 export class UpdateUserNameUseCase {
-  constructor(private usersRepository: UsersRepository) { }
+  constructor(private usersRepository: UsersRepository) {}
 
   async execute({
     userId,

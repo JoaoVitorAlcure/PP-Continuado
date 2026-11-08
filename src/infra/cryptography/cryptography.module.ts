@@ -1,9 +1,9 @@
-import { Encrypter } from "@/domain/application/cryptography/encrypter";
-import { Module } from "@nestjs/common";
-import { JwtEncrypter } from "./jwt-encrypter";
-import { HashComparer } from "@/domain/application/cryptography/hash-comparer";
-import { HashGenerator } from "@/domain/application/cryptography/hash-generator";
-import { Argon2Hasher } from "./argo2-hasher";
+import { Encrypter } from '@/domain/application/cryptography/encrypter'
+import { Module } from '@nestjs/common'
+import { JwtEncrypter } from './jwt-encrypter'
+import { HashComparer } from '@/domain/application/cryptography/hash-comparer'
+import { HashGenerator } from '@/domain/application/cryptography/hash-generator'
+import { Argon2Hasher } from './argo2-hasher'
 
 @Module({
   providers: [
@@ -18,12 +18,8 @@ import { Argon2Hasher } from "./argo2-hasher";
     {
       provide: HashGenerator,
       useClass: Argon2Hasher,
-    }
+    },
   ],
-  exports: [
-    Encrypter,
-    HashComparer,
-    HashGenerator,
-  ]
+  exports: [Encrypter, HashComparer, HashGenerator],
 })
-export class CryptographyModule { }
+export class CryptographyModule {}

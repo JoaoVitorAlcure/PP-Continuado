@@ -1,13 +1,13 @@
-import { AppModule } from "@/infra/app.module"
-import { DataBaseModule } from "@/infra/database/database.module"
-import { INestApplication } from "@nestjs/common"
-import { JwtService } from "@nestjs/jwt"
-import { Test } from "@nestjs/testing"
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
 import request from 'supertest'
-import { EmailFactory } from "test/factories/make-email"
-import { UserFactory } from "test/factories/make-user"
+import { EmailFactory } from 'test/factories/make-email'
+import { UserFactory } from 'test/factories/make-user'
 
-describe('Fetch recent received emails (E2E)', () => {
+describe('Fetch recent sent emails (E2E)', () => {
   let app: INestApplication
   let userFactory: UserFactory
   let emailFactory: EmailFactory
@@ -51,7 +51,7 @@ describe('Fetch recent received emails (E2E)', () => {
         senderId: sender.id,
         receiverId: receiver.id,
         title: 'Question 03',
-      })
+      }),
     ])
 
     const response = await request(app.getHttpServer())
@@ -59,19 +59,21 @@ describe('Fetch recent received emails (E2E)', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .send()
     expect(response.statusCode).toBe(200)
-    expect(response.body).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        title: 'Question 01',
-        enviado_para: 'Clarice Lispector',
-      }),
-      expect.objectContaining({
-        title: 'Question 02',
-        enviado_para: 'Clarice Lispector',
-      }),
-      expect.objectContaining({
-        title: 'Question 03',
-        enviado_para: 'Clarice Lispector',
-      }),
-    ]))
+    expect(response.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: 'Question 01',
+          enviado_para: 'Clarice Lispector',
+        }),
+        expect.objectContaining({
+          title: 'Question 02',
+          enviado_para: 'Clarice Lispector',
+        }),
+        expect.objectContaining({
+          title: 'Question 03',
+          enviado_para: 'Clarice Lispector',
+        }),
+      ]),
+    )
   })
 })

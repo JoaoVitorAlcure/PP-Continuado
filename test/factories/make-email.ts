@@ -7,7 +7,7 @@ import { Injectable } from '@nestjs/common'
 
 export function makeEmail(
   override: Partial<EmailProps> = {},
-  id?: UniqueEntityID
+  id?: UniqueEntityID,
 ) {
   const email = Email.create(
     {
@@ -17,7 +17,7 @@ export function makeEmail(
       senderId: new UniqueEntityID(),
       ...override,
     },
-    id
+    id,
   )
 
   return email
@@ -25,11 +25,9 @@ export function makeEmail(
 
 @Injectable()
 export class EmailFactory {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
-  async makePrismaEmail(
-    data: Partial<EmailProps> = {},
-  ): Promise<Email> {
+  async makePrismaEmail(data: Partial<EmailProps> = {}): Promise<Email> {
     const email = makeEmail(data)
 
     await this.prisma.email.create({

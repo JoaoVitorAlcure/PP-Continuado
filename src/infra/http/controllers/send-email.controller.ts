@@ -1,10 +1,17 @@
-import z from "zod";
-import { ZodValidationPipe } from "../pipes/zod-validation-pipe";
-import { BadRequestException, Body, Controller, HttpCode, NotFoundException, Post, UnauthorizedException } from "@nestjs/common";
-import { SendEmailUseCase } from "@/domain/application/use-cases/send-email";
-import { CurrentUser } from "@/infra/auth/current-user-decorator";
-import type { TokenSchema } from "@/infra/auth/jwt.strategy";
-import { ResourceNotFoundError } from "@/domain/application/use-cases/errors/resource-not-found-error";
+import z from 'zod'
+import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  NotFoundException,
+  Post,
+} from '@nestjs/common'
+import { SendEmailUseCase } from '@/domain/application/use-cases/send-email'
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import { ResourceNotFoundError } from '@/domain/application/use-cases/errors/resource-not-found-error'
 
 const sendEmailBodySchema = z.object({
   title: z.string().nonempty(),
@@ -16,12 +23,12 @@ type SendEmailBodySchema = z.infer<typeof sendEmailBodySchema>
 
 @Controller('/email')
 export class SendEmailController {
-  constructor(private sendEmail: SendEmailUseCase) { }
+  constructor(private sendEmail: SendEmailUseCase) {}
 
   @Post()
   @HttpCode(201)
   async handle(
-    @Body() body: SendEmailBodySchema,
+    @Body(new ZodValidationPipe(sendEmailBodySchema)) body: SendEmailBodySchema,
     @CurrentUser() user: TokenSchema,
   ) {
     const { title, emailDeDestinatario, content } = body

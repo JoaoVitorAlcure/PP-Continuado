@@ -1,59 +1,95 @@
-# Email da CT Junior - Projeto Piloto Back-End
+# Email da CT Junior - Base NestJS para Capacitação Continuada
 
-Este projeto, consiste no desenvolvimento do back-end para a aplicação "Email da CT Junior". O objetivo é simular um sistema de e-mails.
-A API é responsável por gerenciar usuários, autenticação, envio, recebimento e visualização de e-mails.
+Este repositório é a base técnica da capacitação continuada de Backend da CT Junior. Ele apresenta uma API de e-mails em NestJS para que trainees que já construíram a versão Fastify estudem a arquitetura e, depois, transformem o domínio no Instagram da CT.
 
-## Arquitetura e Conceitos
+O foco é aprender NestJS, Clean Architecture, fundamentos táticos de DDD, testes e uso supervisionado de um harness de IA. Este repositório não é o enunciado final da atividade.
 
-- O projeto foi desenvolvido seguindo princípios de Domain-Driven Design (DDD) e Arquitetura Limpa, separando as responsabilidades em camadas distintas:
+## Fontes de trabalho
 
-  * core: Contém as peças fundamentais da arquitetura, como a classe Entity, o UniqueEntityID e o Either para tratamento de erros funcionais.
+- `AGENTS.md`: regras canônicas de arquitetura, agentes e gestão de contexto.
+- `docs/GUIA_CAPACITACAO.md`: progressão pedagógica e transformação Email -> Instagram.
+- `.agents/skills/ct-backend-workflow/SKILL.md`: workflow executável para implementação e revisão.
+- `.airules`: adaptador resumido para ferramentas que consumam esse arquivo.
+- `docs/PROMPT_RECIPES.md`: briefs de tarefa e registros do harness.
 
-  * domain: Representa o coração da aplicação.
+## Arquitetura
 
-    *  enterprise/entities: Contém as entidades de domínio (User, Email) e os Value Objects (EmailWithSenderReceiverNames).
+```text
+src/
+├── core/                    # Entity, UniqueEntityID, Either e erros-base
+├── domain/
+│   ├── enterprise/          # Entidades e value objects puros
+│   └── application/         # Casos de uso e contratos abstratos
+└── infra/                   # NestJS, HTTP, autenticação, Prisma e criptografia
+```
 
-    *  application/use-cases: Orquestra as regras de negócio, recebendo dados da camada de infraestrutura e utilizando os repositórios para persistência.
+Convenções principais:
 
-    *  application/repositories: Define os contratos (classes abstratas) para a persistência de dados, desacoplando o domínio dos detalhes de implementação do banco de dados.
+1. `core` e `domain/enterprise` não dependem de frameworks.
+2. Casos de uso em `domain/application` usam `@Injectable()` como padrão da CT Junior, mas não conhecem HTTP, Prisma nem `infra`.
+3. Erros esperados retornam `Either`; controllers os traduzem para HTTP.
+4. Testes unitários usam repositórios em memória; testes E2E usam PostgreSQL.
 
-  * infra: Camada responsável pelos detalhes de implementação.
+## Stack
 
-      *  database: Contém a implementação dos repositórios usando Prisma e o banco de dados PostgreSQL.
+- NestJS e TypeScript
+- Prisma ORM e PostgreSQL
+- Zod
+- Vitest e Supertest
+- Argon2
+- Passport JWT com RS256
 
-      *  http: Contém os Controllers (responsáveis por receber requisições HTTP), os Presenters (responsáveis por formatar os dados de resposta) e os módulos do NestJS.
+## Preparação
 
-      *  auth: Gerencia a autenticação via JWT.
+Requisitos: Node.js 20.19+, 22.12+ ou 24+, npm, Docker e Docker Compose.
 
-## Tecnologias Utilizadas
+```bash
+npm install
+cp .env.example .env
+docker compose up -d
+npx prisma migrate dev
+npm run start:dev
+```
 
-  - NestJS: Um framework Node.js progressivo para construir aplicações server-side eficientes e escaláveis. Ele utiliza TypeScript por padrão e implementa conceitos de design de software como Injeção de Dependência, tornando o código modular e fácil de testar.
+Preencha `JWT_PRIVATE_KEY` e `JWT_PUBLIC_KEY` com um par RSA válido codificado em base64. Os testes E2E geram um par temporário e não dependem das chaves de desenvolvimento.
 
-  - Prisma e Prisma Client: Um ORM (Object-Relational Mapper) de nova geração que simplifica o acesso e manipulação do banco de dados, oferecendo tipagem forte.
+## Gates
 
-  - PostgreSQL: Um sistema de gerenciamento de banco de dados relacional, utilizado para a persistência de todos os dados da aplicação.
+```bash
+npm run check:architecture
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+```
 
-  - Docker: Utilizado para containerizar o ambiente do banco de dados PostgreSQL.
+`npm run test:e2e` requer o PostgreSQL do `docker-compose.yml` disponível.
 
-  - Zod: Uma biblioteca de declaração e validação de esquemas com foco em TypeScript. É usada para garantir a integridade e o formato correto dos dados recebidos.
+## API de referência
 
-  - Bcrypt: Empregado para o hashing seguro de senhas. Antes de salvar a senha de um usuário no banco de dados.
+| Método | Rota           | Descrição                         | Acesso      |
+| ------ | -------------- | --------------------------------- | ----------- |
+| POST   | `/user`        | Criar usuário                     | Público     |
+| POST   | `/login`       | Autenticar                        | Público     |
+| GET    | `/my-emails`   | Listar recebidos                  | Autenticado |
+| GET    | `/sent-emails` | Listar enviados                   | Autenticado |
+| POST   | `/email`       | Enviar e-mail                     | Autenticado |
+| GET    | `/email/:id`   | Ler e-mail permitido              | Autenticado |
+| DELETE | `/email/:id`   | Excluir e-mail enviado e não lido | Autenticado |
+| PATCH  | `/my-name`     | Alterar nome                      | Autenticado |
+| PATCH  | `/my-image`    | Salvar chave da foto              | Autenticado |
 
-  - NestJS JWT e Passport: Módulos do NestJS que facilitam a implementação de autenticação baseada em JSON Web Tokens (JWT). O sistema utiliza um par de chaves assimétricas (RS256) para assinar e verificar os tokens, garantindo que apenas usuários autenticados possam acessar as rotas protegidas.
+## Swagger
 
-  - Vitest: Um framework de testes unitários e de integração extremamente rápido. Foi utilizado para criar testes unitários para os UseCases e testes End-to-End (E2E) para os Controllers.
+O pacote `@nestjs/swagger` permanece instalado, mas o bootstrap não configura a documentação. Implementar `/docs`, Bearer Auth, schemas de entrada e respostas faz parte da capacitação; apenas abrir a UI não conclui a atividade.
 
-## API Endpoints
+## Armazenamento de imagens
 
- ### Abaixo estão os principais endpoints disponíveis na API. Rotas marcadas como Autenticada exigem um token JWT no cabeçalho Authorization: Bearer <token>.
-  |Endpoint	      | Método  |Descrição	                                                          |Autenticação
-  | --------------|---------|---------------------------------------------------------------------|------------------
-  | /user	        |POST	    |Cria um novo usuário.	                                              |Pública
-  | /login	      |POST	    |Autentica um usuário e retorna um access_token.	                    |Pública
-  | /my-emails	  |GET	    |Retorna a lista de e-mails recebidos pelo usuário autenticado.	      |Autenticada
-  | /sent-emails  |GET	    |Retorna a lista de e-mails enviados pelo usuário autenticado.	      |Autenticada
-  | /email	      |POST	    |Envia um novo e-mail para um destinatário.	                          |Autenticada
-  | /email/:id	  |GET	    |Busca os detalhes de um e-mail específico pelo seu ID.	              |Autenticada
-  | /email/:id	  |DELETE	  |Deleta um e-mail enviado, caso ainda não tenha sido lido.	          |Autenticada
-  | /my-name	    |PATCH	  |Edita o nome do usuário autenticado.	                                |Autenticada
-  | /my-image	    |PATCH	  |Edita a imagem de perfil do usuário autenticado.	                    |Autenticada
+O banco deve guardar a `key` da imagem no Cloudflare R2, nunca uma URL enviada pelo cliente nem o arquivo binário. A rota `PATCH /my-image` recebe `profileImageKey`; a URL pública é derivada apenas na apresentação da resposta.
+
+O template fornece o contrato `ImageStorage` e uma implementação em memória para testes. O consultor deve criar o adapter R2 em `infra`, registrá-lo em um módulo NestJS e implementar a geração de URL pré-assinada. O cliente envia o arquivo diretamente ao bucket; não há upload `multipart/form-data` pelo backend.
+
+## Papel do template
+
+O código de e-mails demonstra o modelo arquitetural. Durante a capacitação, ele deverá ser transformado no Instagram da CT por meio de uma nova modelagem de `User` e `Post`, preservando o contrato de rotas que será definido no PDF da atividade.

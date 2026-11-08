@@ -1,6 +1,6 @@
 import { Either, right } from '@/core/either'
 import { EmailsRepository } from '../repositories/emails-repository'
-import { EmailWithSenderReceiverNames } from '@/domain/enterprise/entities/value-objects/email-with-sender-receiver-names'
+import { EmailWithSenderReceiverNames } from '../read-models/email-with-sender-receiver-names'
 import { Injectable } from '@nestjs/common'
 
 interface FetchRecentReceivedEmailsUseCaseRequest {
@@ -16,7 +16,7 @@ type FetchRecentReceivedEmailsUseCaseResponse = Either<
 
 @Injectable()
 export class FetchRecentReceivedEmailsUseCase {
-  constructor(private emailsRepository: EmailsRepository) { }
+  constructor(private emailsRepository: EmailsRepository) {}
 
   async execute({
     receiverId,

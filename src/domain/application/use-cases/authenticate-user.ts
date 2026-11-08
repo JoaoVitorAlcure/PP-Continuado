@@ -22,8 +22,8 @@ export class AuthenticateUserUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private hashComparer: HashComparer,
-    private encrypter: Encrypter
-  ) { }
+    private encrypter: Encrypter,
+  ) {}
 
   async execute({
     email,
@@ -37,7 +37,7 @@ export class AuthenticateUserUseCase {
 
     const isPasswordValid = await this.hashComparer.compare(
       password,
-      user.password
+      user.password,
     )
 
     if (!isPasswordValid) {

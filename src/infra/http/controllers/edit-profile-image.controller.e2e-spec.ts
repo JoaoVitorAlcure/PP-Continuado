@@ -1,13 +1,13 @@
-import { AppModule } from "@/infra/app.module"
-import { DataBaseModule } from "@/infra/database/database.module"
-import { PrismaService } from "@/infra/database/prisma/prisma.service"
-import { INestApplication } from "@nestjs/common"
-import { JwtService } from "@nestjs/jwt"
-import { Test } from "@nestjs/testing"
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
+import { UserFactory } from 'test/factories/make-user'
 import request from 'supertest'
-import { UserFactory } from "test/factories/make-user"
 
-describe('Edit User Name (E2E)', () => {
+describe('Edit Profile Image (E2E)', () => {
   let app: INestApplication
   let prisma: PrismaService
   let userFactory: UserFactory
@@ -28,20 +28,18 @@ describe('Edit User Name (E2E)', () => {
     await app.init()
   })
 
-  test('[PATCH] /my-name', async () => {
-    const user = await userFactory.makePrismaUser(
-      {
-        profileImage: 'Old name',
-      }
-    )
+  test('[PATCH] /my-image', async () => {
+    const user = await userFactory.makePrismaUser({
+      profileImage: 'users/old-profile.png',
+    })
 
     const accessToken = jwt.sign({ sub: user.id.toString() })
 
     const response = await request(app.getHttpServer())
-      .patch('/my-name')
+      .patch('/my-image')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
-        userName: 'Carlos Drummond',
+        profileImageKey: `users/${user.id.toString()}/new-profile.png`,
       })
 
     expect(response.statusCode).toBe(204)
@@ -52,6 +50,8 @@ describe('Edit User Name (E2E)', () => {
       },
     })
 
-    expect(userOnDatabase?.name).toBe('Carlos Drummond')
+    expect(userOnDatabase?.profileImage).toBe(
+      `users/${user.id.toString()}/new-profile.png`,
+    )
   })
 })

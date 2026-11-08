@@ -1,12 +1,11 @@
-import { UniqueEntityID } from "@/core/entities/unique-entity-id"
-import { AppModule } from "@/infra/app.module"
-import { DataBaseModule } from "@/infra/database/database.module"
-import { INestApplication } from "@nestjs/common"
-import { JwtService } from "@nestjs/jwt"
-import { Test } from "@nestjs/testing"
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
 import request from 'supertest'
-import { EmailFactory } from "test/factories/make-email"
-import { UserFactory } from "test/factories/make-user"
+import { EmailFactory } from 'test/factories/make-email'
+import { UserFactory } from 'test/factories/make-user'
 
 describe('Fetch recent received emails (E2E)', () => {
   let app: INestApplication
@@ -52,7 +51,7 @@ describe('Fetch recent received emails (E2E)', () => {
         senderId: sender.id,
         receiverId: receiver.id,
         title: 'Question 03',
-      })
+      }),
     ])
 
     const response = await request(app.getHttpServer())
@@ -60,19 +59,27 @@ describe('Fetch recent received emails (E2E)', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .send()
     expect(response.statusCode).toBe(200)
-    expect(response.body).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        title: 'Question 01',
-        enviado_por: 'Fernando Pessoa',
-      }),
-      expect.objectContaining({
-        title: 'Question 02',
-        enviado_por: 'Fernando Pessoa',
-      }),
-      expect.objectContaining({
-        title: 'Question 03',
-        enviado_por: 'Fernando Pessoa',
-      }),
-    ]))
+    expect(response.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: 'Question 01',
+          enviado_por: 'Fernando Pessoa',
+        }),
+        expect.objectContaining({
+          title: 'Question 02',
+          enviado_por: 'Fernando Pessoa',
+        }),
+        expect.objectContaining({
+          title: 'Question 03',
+          enviado_por: 'Fernando Pessoa',
+        }),
+      ]),
+    )
+  })
+
+  test('[GET] /my-emails returns 401 without authentication', async () => {
+    const response = await request(app.getHttpServer()).get('/my-emails')
+
+    expect(response.statusCode).toBe(401)
   })
 })

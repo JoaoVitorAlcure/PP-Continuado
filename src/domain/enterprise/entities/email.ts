@@ -42,15 +42,15 @@ export class Email extends Entity<EmailProps> {
 
   static create(
     props: Optional<EmailProps, 'createdAt' | 'isSeen'>,
-    id?: UniqueEntityID
+    id?: UniqueEntityID,
   ) {
     const email = new Email(
       {
         ...props,
         createdAt: props.createdAt ?? new Date(),
-        isSeen: false,
+        isSeen: props.isSeen ?? false,
       },
-      id
+      id,
     )
     return email
   }

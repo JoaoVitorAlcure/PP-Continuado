@@ -1,12 +1,12 @@
-import { AppModule } from "@/infra/app.module"
-import { DataBaseModule } from "@/infra/database/database.module"
-import { INestApplication } from "@nestjs/common"
-import { JwtService } from "@nestjs/jwt"
-import { EmailFactory } from "test/factories/make-email"
-import { UserFactory } from "test/factories/make-user"
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { EmailFactory } from 'test/factories/make-email'
+import { UserFactory } from 'test/factories/make-user'
 import request from 'supertest'
-import { Test } from "@nestjs/testing"
-import { PrismaService } from "@/infra/database/prisma/prisma.service"
+import { Test } from '@nestjs/testing'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
 
 describe('Get email by id (E2E)', () => {
   let app: INestApplication
@@ -18,10 +18,7 @@ describe('Get email by id (E2E)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, DataBaseModule],
-      providers: [
-        UserFactory,
-        EmailFactory,
-      ],
+      providers: [UserFactory, EmailFactory],
     }).compile()
 
     app = moduleRef.createNestApplication()
@@ -50,7 +47,6 @@ describe('Get email by id (E2E)', () => {
       senderId: sender.id,
       receiverId: receiver.id,
       title: 'Email 01',
-
     })
 
     const responseSender = await request(app.getHttpServer())
@@ -90,5 +86,23 @@ describe('Get email by id (E2E)', () => {
         enviado_por: sender.email,
       }),
     )
+  })
+
+  test('[GET] /email/:id returns 403 for an unrelated user', async () => {
+    const sender = await userFactory.makePrismaUser()
+    const receiver = await userFactory.makePrismaUser()
+    const anotherUser = await userFactory.makePrismaUser()
+    const accessToken = jwt.sign({ sub: anotherUser.id.toString() })
+
+    const email = await emailFactory.makePrismaEmail({
+      senderId: sender.id,
+      receiverId: receiver.id,
+    })
+
+    const response = await request(app.getHttpServer())
+      .get(`/email/${email.id.toString()}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(response.statusCode).toBe(403)
   })
 })

@@ -7,7 +7,7 @@ import { PrismaUserMapper } from '@/infra/database/prisma/mappers/prisma-user-ma
 
 export function makeUser(
   override: Partial<UserProps> = {},
-  id?: UniqueEntityID
+  id?: UniqueEntityID,
 ) {
   const user = User.create(
     {
@@ -16,7 +16,7 @@ export function makeUser(
       password: faker.internet.password(),
       ...override,
     },
-    id
+    id,
   )
 
   return user
@@ -24,7 +24,7 @@ export function makeUser(
 
 @Injectable()
 export class UserFactory {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async makePrismaUser(data: Partial<UserProps> = {}): Promise<User> {
     const user = makeUser(data)

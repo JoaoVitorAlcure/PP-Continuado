@@ -12,7 +12,9 @@ let sut: DeleteEmailUseCase
 describe('Delete Email', () => {
   beforeEach(() => {
     inMemoryUserRepository = new InMemoryUsersRepository()
-    inMemoryEmailsRepository = new InMemoryEmailsRepository(inMemoryUserRepository)
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUserRepository,
+    )
     sut = new DeleteEmailUseCase(inMemoryEmailsRepository)
   })
 
@@ -22,8 +24,8 @@ describe('Delete Email', () => {
         {
           senderId: new UniqueEntityID('123456'),
         },
-        new UniqueEntityID('email-01')
-      )
+        new UniqueEntityID('email-01'),
+      ),
     )
 
     await sut.execute({
@@ -40,8 +42,8 @@ describe('Delete Email', () => {
         {
           senderId: new UniqueEntityID('123456'),
         },
-        new UniqueEntityID('email-01')
-      )
+        new UniqueEntityID('email-01'),
+      ),
     )
 
     inMemoryEmailsRepository.items[0].isSeen = true
@@ -61,8 +63,8 @@ describe('Delete Email', () => {
         {
           senderId: new UniqueEntityID('123456'),
         },
-        new UniqueEntityID('email-01')
-      )
+        new UniqueEntityID('email-01'),
+      ),
     )
 
     const result = await sut.execute({

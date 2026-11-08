@@ -1,12 +1,7 @@
-import { Email } from "@/domain/enterprise/entities/email";
-import { EmailWithSenderReceiverNames } from "@/domain/enterprise/entities/value-objects/email-with-sender-receiver-names";
-import { Injectable } from "@nestjs/common";
+import { EmailWithSenderReceiverNames } from '@/domain/application/read-models/email-with-sender-receiver-names'
 
-@Injectable()
 export class FetchEmailDetailsPresenterForReceiver {
-
   static toHTTP(email: EmailWithSenderReceiverNames) {
-
     return {
       title: email.title,
       content: email.content,

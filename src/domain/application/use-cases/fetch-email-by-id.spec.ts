@@ -11,9 +11,11 @@ let sut: FetchEmailByIdUseCase
 
 describe('Fetch Email by Id', () => {
   beforeEach(() => {
-    inMemoryUserRepository = new InMemoryUsersRepository();
-    inMemoryEmailsRepository = new InMemoryEmailsRepository(inMemoryUserRepository);
-    sut = new FetchEmailByIdUseCase(inMemoryEmailsRepository);
+    inMemoryUserRepository = new InMemoryUsersRepository()
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUserRepository,
+    )
+    sut = new FetchEmailByIdUseCase(inMemoryEmailsRepository)
   })
 
   it('should be able to fetch an email', async () => {
@@ -22,8 +24,8 @@ describe('Fetch Email by Id', () => {
         {
           receiverId: new UniqueEntityID('123456'),
         },
-        new UniqueEntityID('email-01')
-      )
+        new UniqueEntityID('email-01'),
+      ),
     )
 
     const result = await sut.execute({
@@ -40,8 +42,8 @@ describe('Fetch Email by Id', () => {
         {
           senderId: new UniqueEntityID('123456'),
         },
-        new UniqueEntityID('email-01')
-      )
+        new UniqueEntityID('email-01'),
+      ),
     )
 
     const result = await sut.execute({
@@ -59,8 +61,8 @@ describe('Fetch Email by Id', () => {
         {
           receiverId: new UniqueEntityID('123456'),
         },
-        new UniqueEntityID('email-01')
-      )
+        new UniqueEntityID('email-01'),
+      ),
     )
 
     await inMemoryEmailsRepository.create(
@@ -68,8 +70,8 @@ describe('Fetch Email by Id', () => {
         {
           receiverId: new UniqueEntityID('123456'),
         },
-        new UniqueEntityID('email-02')
-      )
+        new UniqueEntityID('email-02'),
+      ),
     )
 
     const result = await sut.execute({

@@ -1,9 +1,9 @@
-import { Env } from "@/infra/env";
-import { Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import { PassportStrategy } from "@nestjs/passport";
-import { ExtractJwt, Strategy } from "passport-jwt";
-import z from "zod";
+import { Env } from '@/infra/env'
+import { Injectable } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import { PassportStrategy } from '@nestjs/passport'
+import { ExtractJwt, Strategy } from 'passport-jwt'
+import z from 'zod'
 
 const tokenSchema = z.object({
   sub: z.uuid(),

@@ -11,8 +11,10 @@ let sut: FetchRecentReceivedEmailsUseCase
 
 describe('Fetch Recent Received Emails', () => {
   beforeEach(() => {
-    inMemoryUserRepository = new InMemoryUsersRepository();
-    inMemoryEmailsRepository = new InMemoryEmailsRepository(inMemoryUserRepository);
+    inMemoryUserRepository = new InMemoryUsersRepository()
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUserRepository,
+    )
     sut = new FetchRecentReceivedEmailsUseCase(inMemoryEmailsRepository)
   })
 
@@ -30,7 +32,7 @@ describe('Fetch Recent Received Emails', () => {
         senderId: sender.id,
         receiverId: receiver.id,
         createdAt: new Date(2024, 9, 3),
-      })
+      }),
     )
 
     await inMemoryEmailsRepository.create(
@@ -38,7 +40,7 @@ describe('Fetch Recent Received Emails', () => {
         senderId: sender.id,
         receiverId: receiver.id,
         createdAt: new Date(2024, 9, 4),
-      })
+      }),
     )
 
     await inMemoryEmailsRepository.create(
@@ -46,7 +48,7 @@ describe('Fetch Recent Received Emails', () => {
         senderId: sender.id,
         receiverId: receiver.id,
         createdAt: new Date(2024, 9, 5),
-      })
+      }),
     )
 
     const result = await sut.execute({
@@ -54,24 +56,18 @@ describe('Fetch Recent Received Emails', () => {
     })
 
     expect(result.value?.emails).toEqual([
-      expect.objectContaining(
-        {
-          senderName: sender.name,
-          createdAt: new Date(2024, 9, 5)
-        }
-      ),
-      expect.objectContaining(
-        {
-          senderName: sender.name,
-          createdAt: new Date(2024, 9, 4)
-        }
-      ),
-      expect.objectContaining(
-        {
-          senderName: sender.name,
-          createdAt: new Date(2024, 9, 3)
-        }
-      ),
+      expect.objectContaining({
+        senderName: sender.name,
+        createdAt: new Date(2024, 9, 5),
+      }),
+      expect.objectContaining({
+        senderName: sender.name,
+        createdAt: new Date(2024, 9, 4),
+      }),
+      expect.objectContaining({
+        senderName: sender.name,
+        createdAt: new Date(2024, 9, 3),
+      }),
     ])
   })
 })

@@ -1,0 +1,31 @@
+# Regras de Arquitetura - CT Junior
+
+Leia `AGENTS.md` antes de implementar ou revisar código. Este arquivo resume somente os invariantes que ferramentas de IA devem aplicar.
+
+## Dependências
+
+```text
+infra -> domain/application -> domain/enterprise -> core
+```
+
+- `src/core` e `src/domain/enterprise`: TypeScript puro; proíbem `@nestjs/*`, `@prisma/*` e imports de `src/infra`.
+- `src/domain/application`: proíbe Prisma, HTTP e `src/infra`.
+- Casos de uso podem e devem usar apenas `Injectable` de `@nestjs/common`, conforme o padrão da CT Junior.
+- Nenhum caso de uso lança exceção HTTP ou recebe DTO/decorator de transporte.
+
+## Responsabilidades
+
+- Entidades e value objects representam estado e comportamento de domínio.
+- Casos de uso orquestram regras e retornam `Either` para erros esperados.
+- Repositórios abstratos pertencem a `domain/application`.
+- Prisma, mappers, autenticação e NestJS HTTP pertencem a `infra`.
+- Controllers validam com Zod, delegam a um caso de uso e mapeiam erro para HTTP.
+- Presenters convertem objetos da aplicação/domínio para respostas públicas.
+
+## Testes e convenções
+
+- Testes unitários usam repositórios em memória.
+- Testes E2E exercitam HTTP, autenticação e persistência.
+- Use inglês no código e `kebab-case` em arquivos.
+- Use `401` para autenticação ausente/inválida e `403` para usuário autenticado sem permissão.
+- Execute `npm run check:architecture`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` e `npm run test:e2e` antes da aprovação.

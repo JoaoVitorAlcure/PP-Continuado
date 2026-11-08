@@ -6,7 +6,7 @@ import { Injectable } from '@nestjs/common'
 
 interface UpdateProfileImageUseCaseRequest {
   userId: string
-  profileImage: string
+  profileImageKey: string
 }
 
 type UpdateProfileImageUseCaseResponse = Either<
@@ -18,11 +18,11 @@ type UpdateProfileImageUseCaseResponse = Either<
 
 @Injectable()
 export class UpdateProfileImageUseCase {
-  constructor(private usersRepository: UsersRepository) { }
+  constructor(private usersRepository: UsersRepository) {}
 
   async execute({
     userId,
-    profileImage,
+    profileImageKey,
   }: UpdateProfileImageUseCaseRequest): Promise<UpdateProfileImageUseCaseResponse> {
     const user = await this.usersRepository.findById(userId)
 
@@ -30,7 +30,7 @@ export class UpdateProfileImageUseCase {
       return left(new WrongCredentialsError())
     }
 
-    user.profileImage = profileImage
+    user.profileImage = profileImageKey
 
     await this.usersRepository.save(user)
 

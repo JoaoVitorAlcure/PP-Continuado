@@ -1,18 +1,18 @@
-import { UsersRepository } from "@/domain/application/repositories/users-repository";
-import { User } from "@/domain/enterprise/entities/user";
-import { Injectable } from "@nestjs/common";
-import { PrismaService } from "../prisma.service";
-import { PrismaUserMapper } from "../mappers/prisma-user-mapper";
+import { UsersRepository } from '@/domain/application/repositories/users-repository'
+import { User } from '@/domain/enterprise/entities/user'
+import { Injectable } from '@nestjs/common'
+import { PrismaService } from '../prisma.service'
+import { PrismaUserMapper } from '../mappers/prisma-user-mapper'
 
 @Injectable()
 export class PrismaUsersRepository implements UsersRepository {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async findById(id: string): Promise<User | null> {
     const user = await this.prisma.user.findUnique({
       where: {
         id,
-      }
+      },
     })
 
     if (!user) {
@@ -26,7 +26,7 @@ export class PrismaUsersRepository implements UsersRepository {
     const user = await this.prisma.user.findUnique({
       where: {
         email,
-      }
+      },
     })
 
     if (!user) {
@@ -45,7 +45,6 @@ export class PrismaUsersRepository implements UsersRepository {
       },
       data,
     })
-
   }
 
   async create(user: User): Promise<void> {
@@ -55,5 +54,4 @@ export class PrismaUsersRepository implements UsersRepository {
       data,
     })
   }
-
 }

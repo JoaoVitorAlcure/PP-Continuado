@@ -40,16 +40,4 @@ describe('Register User', () => {
     expect(result.isRight()).toBe(true)
     expect(inMemoryUsersRepository.items[0].password).toEqual(hashedPassword)
   })
-
-  it('should be able to set user profile image upon registration', async () => {
-    const result = await sut.execute({
-      name: 'Fernando Pessoa',
-      email: 'fernandopessoa@example.com',
-      password: '123456',
-      profileImage: 'google.com',
-    })
-
-    expect(result.isRight()).toBe(true)
-    expect(inMemoryUsersRepository.items[0].profileImage).toEqual('google.com')
-  })
 })

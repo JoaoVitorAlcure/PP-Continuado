@@ -1,21 +1,24 @@
-import { UniqueEntityID } from "@/core/entities/unique-entity-id";
-import { Entity } from "@/core/entities/entity";
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 
 export interface EmailWithSenderReceiverNamesProps {
-  emailId: UniqueEntityID,
-  title: string,
-  content: string,
-  createdAt: Date,
-  isSeen: boolean,
-  senderId: UniqueEntityID,
-  senderName: string,
-  senderEmail: string,
-  receiverId: UniqueEntityID,
-  receiverName: string,
-  receiverEmail: string,
+  emailId: UniqueEntityID
+  title: string
+  content: string
+  createdAt: Date
+  isSeen: boolean
+  senderId: UniqueEntityID
+  senderName: string
+  senderEmail: string
+  receiverId: UniqueEntityID
+  receiverName: string
+  receiverEmail: string
 }
 
-export class EmailWithSenderReceiverNames extends Entity<EmailWithSenderReceiverNamesProps> {
+export class EmailWithSenderReceiverNames {
+  private constructor(
+    private readonly props: EmailWithSenderReceiverNamesProps,
+  ) {}
+
   get emailId() {
     return this.props.emailId
   }
@@ -61,7 +64,6 @@ export class EmailWithSenderReceiverNames extends Entity<EmailWithSenderReceiver
   }
 
   static create(props: EmailWithSenderReceiverNamesProps) {
-    const emailWithSenderReceiverNames = new EmailWithSenderReceiverNames(props, props.emailId)
-    return emailWithSenderReceiverNames
+    return new EmailWithSenderReceiverNames(props)
   }
 }

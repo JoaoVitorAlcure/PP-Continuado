@@ -20,7 +20,7 @@ describe('Authenticate User', () => {
     sut = new AuthenticateUserUseCase(
       inMemoryUsersRepository,
       fakeHasher,
-      encrypter
+      encrypter,
     )
   })
 

@@ -1,12 +1,11 @@
-import { UniqueEntityID } from "@/core/entities/unique-entity-id"
-import { AppModule } from "@/infra/app.module"
-import { DataBaseModule } from "@/infra/database/database.module"
-import { PrismaService } from "@/infra/database/prisma/prisma.service"
-import { INestApplication } from "@nestjs/common"
-import { JwtService } from "@nestjs/jwt"
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
-import { UserFactory } from "test/factories/make-user"
+import { UserFactory } from 'test/factories/make-user'
 
 describe('Send Email (E2E)', () => {
   let app: INestApplication
@@ -30,17 +29,13 @@ describe('Send Email (E2E)', () => {
   })
 
   test('[POST] /email', async () => {
-    const user = await userFactory.makePrismaUser(
-      {
-        email: "carlosdrummond@exemple.com",
-      }
-    )
+    const user = await userFactory.makePrismaUser({
+      email: 'carlosdrummond@exemple.com',
+    })
 
-    await userFactory.makePrismaUser(
-      {
-        email: "claricelispector@exemple.com"
-      }
-    )
+    await userFactory.makePrismaUser({
+      email: 'claricelispector@exemple.com',
+    })
 
     const access_token = jwt.sign({ sub: user.id.toString() })
 
@@ -62,5 +57,21 @@ describe('Send Email (E2E)', () => {
     })
 
     expect(emailOnDataBase?.senderId).toBe(user.id.toString())
+  })
+
+  test('[POST] /email returns 400 for an invalid body', async () => {
+    const user = await userFactory.makePrismaUser()
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+
+    const response = await request(app.getHttpServer())
+      .post('/email')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        title: '',
+        content: 'Invalid request',
+        emailDeDestinatario: 'not-an-email',
+      })
+
+    expect(response.statusCode).toBe(400)
   })
 })

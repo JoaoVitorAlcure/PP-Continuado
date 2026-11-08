@@ -1,0 +1,5035 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.agents/
+  skills/
+    ct-backend-workflow/
+      SKILL.md
+docs/
+  GUIA_CAPACITACAO.md
+  PROMPT_RECIPES.md
+prisma/
+  migrations/
+    20251005204932_create_user_and_email_models/
+      migration.sql
+    migration_lock.toml
+  schema.prisma
+scripts/
+  check-architecture.mjs
+src/
+  core/
+    entities/
+      types/
+        optional.ts
+      entity.ts
+      unique-entity-id.ts
+    errors/
+      errors/
+        not-allowed-error.ts
+      use-case-error.ts
+    repositories/
+      pagination-params.ts
+    either.ts
+  domain/
+    application/
+      cryptography/
+        encrypter.ts
+        hash-comparer.ts
+        hash-generator.ts
+      read-models/
+        email-with-sender-receiver-names.ts
+      repositories/
+        emails-repository.ts
+        users-repository.ts
+      use-cases/
+        errors/
+          resource-not-found-error.ts
+          user-already-exists-error.ts
+          wrong-credentials-error.ts
+        authenticate-user.spec.ts
+        authenticate-user.ts
+        delete-email.spec.ts
+        delete-email.ts
+        fetch-email-by-id.spec.ts
+        fetch-email-by-id.ts
+        fetch-email-details-by-id.ts
+        fetch-recent-received-emails.spec.ts
+        fetch-recent-received-emails.ts
+        fetch-recent-sent-emails.spec.ts
+        fetch-recent-sent-emails.ts
+        register-user.spec.ts
+        register-user.ts
+        send-email.spec.ts
+        send-email.ts
+        update-profile-image.spec.ts
+        update-profile-image.ts
+        update-user-name.spec.ts
+        update-user-name.ts
+    enterprise/
+      entities/
+        email.ts
+        user.ts
+  infra/
+    auth/
+      auth.module.ts
+      current-user-decorator.ts
+      jwt-auth.guard.ts
+      jwt.strategy.ts
+      public.ts
+    cryptography/
+      argo2-hasher.ts
+      cryptography.module.ts
+      jwt-encrypter.ts
+    database/
+      prisma/
+        mappers/
+          prisma-email-mapper.ts
+          prisma-user-mapper.ts
+        repositories/
+          prisma-emails-repository.ts
+          prisma-users-repository.ts
+        prisma.service.ts
+      database.module.ts
+    http/
+      controllers/
+        authenticate.controller.e2e-spec.ts
+        authenticate.controller.ts
+        create-account.controller.e2e-spec.ts
+        create-account.controller.ts
+        delete-email.controller.e2e-spec.ts
+        delete-email.controller.ts
+        edit-profile-image.controller.e2e-spec.ts
+        edit-profile-image.controller.ts
+        edit-user-name.controller.e2e-spec.ts
+        edit-user-name.controller.ts
+        fetch-email-by-id.controller.e2e-spec.ts
+        fetch-email-by-id.controller.ts
+        fetch-recent-received-emails.controller.e2e-spec.ts
+        fetch-recent-received-emails.controller.ts
+        fetch-recent-sent-emails.controller.e2e-spec.ts
+        fetch-recent-sent-emails.controller.ts
+        send-email.controller.e2e-spec.ts
+        send-email.controller.ts
+      pipes/
+        zod-validation-pipe.ts
+      presenters/
+        email-presenter-for-receiver.ts
+        email-presenter-for-sender.ts
+        fetch-email-by-id-for-receiver.ts
+        fetch-email-by-id-for-sender.ts
+      http.module.ts
+    app.module.ts
+    env.ts
+    main.ts
+test/
+  cryptography/
+    fake-encrypter.ts
+    fake-hasher.ts
+  factories/
+    make-email.ts
+    make-user.ts
+  repositories/
+    in-memory-emails-repository.ts
+    in-memory-users-repository.ts
+  setup-e2e.ts
+.airules
+.env.example
+.gitignore
+.prettierrc
+AGENTS.md
+docker-compose.yml
+eslint.config.mjs
+nest-cli.json
+package.json
+prisma.config.ts
+README.md
+tsconfig.base.json
+tsconfig.build.json
+tsconfig.json
+tsconfig.spec.json
+vite.config.e2e.ts
+vite.config.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".agents/skills/ct-backend-workflow/SKILL.md">
+---
+name: ct-backend-workflow
+description: Implement and review backend features in the CT Junior NestJS template using its Clean Architecture boundaries, tactical DDD conventions, Prisma, Zod, Vitest, and required quality gates. Use when creating or changing entities, use cases, repositories, controllers, presenters, authentication, or tests in this repository.
+---
+
+# CT Backend Workflow
+
+Read `AGENTS.md` before editing. Treat it as the canonical source for architecture, agent orchestration, and token-management rules.
+
+## Prepare the task
+
+1. State the expected behavior and acceptance criteria.
+2. Identify the affected layers and files.
+3. Inspect one existing vertical slice with similar behavior.
+4. Prefer one agent. Delegate only independent, bounded work.
+
+## Implement a vertical slice
+
+Follow this order when the steps apply:
+
+1. Update an entity or value object in `src/domain/enterprise`.
+2. Update the abstract repository contract in `src/domain/application/repositories`.
+3. Write the use-case test with an in-memory repository.
+4. Implement the `@Injectable()` use case returning `Either` for expected failures.
+5. Update Prisma schema, mapper, and concrete repository.
+6. Implement Zod validation, controller, HTTP error mapping, and presenter.
+7. Register providers and controllers in NestJS modules.
+8. Add E2E coverage for the success path and relevant errors.
+
+## Enforce CT boundaries
+
+- Keep `src/core` and `src/domain/enterprise` free of NestJS, Prisma, and infrastructure imports.
+- Allow `@Injectable()` from `@nestjs/common` in application use cases as the CT standard.
+- Do not use any other NestJS or HTTP concern in a use case.
+- Do not access Prisma from controllers or use cases.
+- Use `401` for failed authentication and `403` for authenticated users without permission.
+- Use English identifiers and `kebab-case` file names.
+
+## Verify
+
+Run:
+
+```bash
+npm run check:architecture
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+```
+
+Report which gates passed, which could not run, and the reason. Do not claim completion from code inspection alone.
+
+## Review
+
+Check the diff against the acceptance criteria, then inspect:
+
+1. dependency direction;
+2. business-error typing;
+3. input validation and HTTP semantics;
+4. unit and E2E coverage;
+5. unnecessary context, retries, or agent delegation.
+
+Return `APROVADO` only when the implementation and required evidence agree.
+</file>
+
+<file path="docs/GUIA_CAPACITACAO.md">
+# Guia-base da Capacitação Continuada de Backend
+
+Este documento organiza a progressão que será convertida posteriormente no PDF oficial. Ele não define datas, formato de entrega ou rubrica final.
+
+## 1. Objetivo
+
+Partir da API de e-mails já desenvolvida em Fastify, compreender sua implementação NestJS de referência e transformá-la no Instagram da CT.
+
+Ao final, o trainee deve conseguir:
+
+- explicar módulos, providers, controllers, guards, pipes e injeção de dependência no NestJS;
+- separar domínio, aplicação e infraestrutura;
+- implementar casos de uso com `Either`, repositórios abstratos e testes em memória;
+- integrar Prisma, Zod, autenticação e testes E2E;
+- orquestrar agentes apenas quando houver trabalho independente;
+- extrair uma skill de um fluxo realmente recorrente;
+- acompanhar contexto, tentativas e uso de tokens sem sacrificar qualidade;
+- defender todas as decisões e todo código entregue.
+
+## 2. Escopo arquitetural
+
+O curso cobre Clean Architecture e fundamentos táticos de DDD. Não pretende cobrir integralmente DDD estratégico.
+
+```text
+infra -> domain/application -> domain/enterprise -> core
+```
+
+### Core e enterprise
+
+São TypeScript puro. Não importam NestJS, Prisma ou infraestrutura.
+
+### Application
+
+Contém casos de uso e contratos abstratos. Os casos de uso usam `@Injectable()` de `@nestjs/common` como convenção da CT Junior. Essa é a única dependência de framework permitida nessa camada.
+
+O decorator integra o caso de uso ao container do NestJS; regras de HTTP, DTOs de transporte, Prisma e exceções HTTP continuam proibidos.
+
+### Infra
+
+Contém módulos NestJS, controllers, guards, pipes, presenters, Prisma, mappers, criptografia e integrações externas.
+
+## 3. O que muda do Fastify para o NestJS
+
+| Fastify                  | NestJS no template           |
+| ------------------------ | ---------------------------- |
+| Registro manual de rotas | Controllers e decorators     |
+| Factories manuais        | Providers e container de DI  |
+| Hooks/middlewares        | Guards, pipes e interceptors |
+| Zod dentro do handler    | ZodValidationPipe            |
+| Composição manual        | Módulos NestJS               |
+
+NestJS não substitui a arquitetura. Ele é a tecnologia externa que conecta HTTP, autenticação e providers aos casos de uso.
+
+## 4. Transformação de domínio
+
+O exercício não é renomear arquivos. E-mail e post possuem relações e regras diferentes.
+
+| Email da CT                          | Instagram da CT             | Decisão necessária              |
+| ------------------------------------ | --------------------------- | ------------------------------- |
+| `User.name`                          | `User.username`             | Username passa a ser único      |
+| `Email` com remetente e destinatário | `Post` com autor            | Remover relação de destinatário |
+| `isSeen`                             | Não existe                  | Remover regra de leitura        |
+| Excluir apenas e-mail não lido       | Excluir apenas post próprio | Nova regra de autorização       |
+| Listar recebidos                     | Feed global                 | Nova consulta e presenter       |
+| Listar enviados                      | Meus posts                  | Consulta por autoria            |
+
+Antes de implementar, o trainee deve produzir:
+
+1. mapa das rotas antigas e novas;
+2. modelo `User`/`Post` e suas relações;
+3. lista de regras de negócio e erros;
+4. plano de migração por fatias verticais.
+
+O PDF oficial definirá os paths e payloads finais corrigidos. Ele deve usar `401` para autenticação inválida e `403` para usuário autenticado sem permissão.
+
+## 5. Progressão prática
+
+### Fase 0 - Baseline executável
+
+- Subir PostgreSQL.
+- Executar typecheck, testes unitários e E2E.
+- Percorrer uma requisição da rota até o banco e de volta ao presenter.
+- Identificar um caso de uso, um contrato abstrato e uma implementação Prisma.
+
+Critério de saída: explicar a arquitetura do sistema de e-mails sem alterar o domínio.
+
+### Fase 1 - Modelagem
+
+- Definir `User` e `Post`.
+- Definir unicidade de e-mail e username.
+- Definir autoria, edição e exclusão.
+- Definir contratos de resposta do feed e do perfil.
+- Planejar a migração do schema Prisma.
+
+Critério de saída: modelo e regras aprovados antes da implementação.
+
+### Fase 2 - NestJS e aplicação
+
+- Adaptar cadastro e autenticação.
+- Implementar criar e listar posts.
+- Implementar editar e excluir posts próprios.
+- Implementar listagem de posts do usuário.
+
+Cada feature deve seguir: teste unitário -> caso de uso -> Prisma -> controller -> E2E.
+
+### Fase 3 - Contrato e documentação
+
+- Corrigir semântica de status HTTP.
+- Aplicar Zod a body, params e query.
+- Configurar Swagger em `/docs`.
+- Documentar Bearer Auth, entradas e respostas.
+- Verificar o contrato com o front-end.
+
+### Fase 4 - Harness
+
+1. Executar o mesmo fluxo em duas features pequenas com um único agente.
+2. Registrar contexto, tentativas, gates e tokens observáveis.
+3. Identificar o que realmente se repetiu nas duas execuções.
+4. Avaliar a skill fornecida ou extrair outra skill curta em `.agents/skills`.
+5. Validar a skill e invocá-la explicitamente em uma feature nova.
+6. Testar também se a descrição aciona a skill sem citar seu nome.
+7. Usar Developer + Reviewer em uma tarefa delimitada.
+8. Comparar correção, retrabalho, tempo e tokens com o fluxo de agente único.
+
+### Fase 5 - Defesa
+
+- Demonstrar a API e os testes.
+- Explicar uma decisão de domínio e uma decisão de infraestrutura.
+- Apresentar um erro ou proposta inadequada da IA e como foi detectada.
+- Explicar por que houve ou não delegação para subagentes.
+
+## 6. Harness básico
+
+O harness possui cinco partes:
+
+1. **Contexto:** requisitos, regras canônicas e arquivos relevantes.
+2. **Procedimento:** skill para um fluxo repetível.
+3. **Execução:** agente único ou subagentes com escopo delimitado.
+4. **Verificação:** typecheck, testes, revisão e evidências.
+5. **Observabilidade:** tentativas, agentes, duração e tokens disponíveis.
+
+Multiagentes são reservados para trabalhos independentes. Etapas sequenciais e alterações concorrentes nos mesmos arquivos ficam com um agente.
+
+Uma skill não é um resumo da conversa. O trainee deve:
+
+1. observar um padrão em tarefas reais;
+2. separar decisão local de regra reutilizável;
+3. escrever gatilho e procedimento concisos;
+4. validar o `SKILL.md`;
+5. instalar a skill em um diretório descoberto pelo harness;
+6. testar acionamento explícito, implícito e um caso que não deve acioná-la;
+7. revisar a skill como instrução privilegiada.
+
+## 7. Gestão de tokens
+
+O trainee deve registrar, quando disponível:
+
+- orçamento inicial;
+- contexto fornecido;
+- quantidade e função dos agentes;
+- tokens de entrada, saída e cache apresentados pela ferramenta;
+- número de tentativas;
+- gates e resultado final.
+
+Token baixo não compensa código incorreto. A avaliação compara consumo com qualidade, cobertura, tempo e retrabalho.
+
+## 8. Rocketseat como apoio
+
+Os módulos 4 (DDD no Node.js) e 5 (NestJS) são referências, não uma barreira integral antes do projeto.
+
+As aulas devem ser indicadas por fase:
+
+- modelagem, entidades, value objects, `Either` e testes antes das Fases 1 e 2;
+- módulos, DI, controllers, autenticação, Prisma e testes E2E durante as Fases 2 e 3;
+- conteúdos avançados somente quando a feature exigir.
+
+O desafio FastFeet é opcional, pois o Instagram já cumpre o papel de desafio integrador.
+
+## 9. Gates da base
+
+```bash
+npm run check:architecture
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+```
+
+O Swagger deve permanecer ausente no ponto inicial para ser implementado e verificado na Fase 3.
+
+## 10. Decisões reservadas ao PDF
+
+O PDF final ainda deverá fixar:
+
+- rotas, payloads e respostas do Instagram;
+- requisitos funcionais e regras de negócio numeradas;
+- cronograma e entregáveis;
+- critérios de avaliação por fase;
+- evidências obrigatórias do harness;
+- política explícita de uso de IA;
+- formato da apresentação e defesa técnica.
+</file>
+
+<file path="docs/PROMPT_RECIPES.md">
+# Briefs de Trabalho para o Harness
+
+Estes modelos ajudam a delimitar tarefas. Eles não substituem `AGENTS.md`, a leitura do código nem a revisão humana.
+
+## 1. Brief mínimo
+
+```markdown
+Objetivo:
+Comportamento observável esperado:
+Regras e erros:
+Arquivos/camadas permitidos:
+Arquivos que não devem mudar:
+Testes de aceitação:
+Gates obrigatórios:
+Orçamento de tokens, se disponível:
+```
+
+## 2. Implementar uma fatia vertical
+
+```markdown
+Implemente [feature] seguindo AGENTS.md e a skill ct-backend-workflow.
+
+Requisitos:
+
+- [regra 1]
+- [regra 2]
+- [erro esperado]
+
+Entregue uma fatia completa quando aplicável: entidade/VO, contrato de repositório, teste unitário, caso de uso, Prisma/mapper, controller/Zod/presenter e E2E.
+
+Antes de editar, mostre um plano curto e cite o padrão existente usado como referência. Ao concluir, informe o diff e os resultados dos gates.
+```
+
+## 3. Implementar caso de uso
+
+```markdown
+Crie [UseCase] em domain/application/use-cases.
+
+- Use @Injectable() conforme o padrão CT Junior.
+- Não use Prisma, HTTP, DTOs de transporte ou outras APIs NestJS.
+- Retorne Either para os erros esperados.
+- Escreva primeiro os testes com repositórios em memória.
+- Cubra sucesso e cada erro de negócio.
+```
+
+## 4. Implementar entrega HTTP
+
+```markdown
+Exponha [UseCase] em [METHOD /path].
+
+- Valide body, params e query necessários com ZodValidationPipe.
+- Extraia o usuário autenticado pelo mecanismo existente.
+- Mapeie todos os Left para status semânticos.
+- Use 401 para autenticação ausente/inválida e 403 para falta de permissão.
+- Use/crie presenter quando houver resposta.
+- Registre controller e provider no módulo.
+- Adicione E2E de sucesso e erros relevantes.
+```
+
+## 5. Revisão independente
+
+```markdown
+Revise o diff contra os requisitos e AGENTS.md. Não edite na primeira passagem.
+
+Verifique:
+
+1. direção das dependências;
+2. uso exclusivo de @Injectable nos casos de uso;
+3. regras e erros com Either;
+4. validação e semântica HTTP;
+5. testes unitários e E2E;
+6. nomes em inglês e arquivos em kebab-case;
+7. evidência dos gates.
+
+Retorne APROVADO ou ajustes priorizados com arquivo e motivo.
+```
+
+## 6. Extrair uma skill de uma conversa
+
+```markdown
+Analise a conversa e os artefatos da tarefa. Não copie a conversa inteira.
+
+Extraia somente:
+
+- fluxo que se repetirá;
+- conhecimento específico que não é óbvio;
+- gatilhos claros de uso;
+- verificações determinísticas;
+- referências ou scripts realmente necessários.
+
+Separe decisões locais da feature. Produza uma proposta de skill concisa, valide o SKILL.md e teste em uma tarefa nova antes de adotá-la.
+```
+
+## 7. Registro pós-tarefa
+
+```markdown
+Resultado:
+Gates executados:
+Agentes usados e justificativa:
+Contexto fornecido:
+Tokens observados:
+Tentativas/retrabalho:
+Decisões humanas:
+O que merece virar skill:
+O que foi específico desta tarefa:
+```
+</file>
+
+<file path="scripts/check-architecture.mjs">
+import { readdir, readFile } from 'node:fs/promises'
+import { extname, join, relative } from 'node:path'
+
+const projectRoot = process.cwd()
+const srcRoot = join(projectRoot, 'src')
+const violations = []
+
+async function listFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true })
+  const nested = await Promise.all(
+    entries.map(entry => {
+      const path = join(directory, entry.name)
+      return entry.isDirectory() ? listFiles(path) : [path]
+    }),
+  )
+
+  return nested.flat()
+}
+
+function report(file, message) {
+  violations.push(`${relative(projectRoot, file)}: ${message}`)
+}
+
+function importsFrom(source, packageName) {
+  const pattern = new RegExp(`from\\s+['\"]${packageName.replace('/', '\\/')}[^'\"]*['\"]`)
+  return pattern.test(source)
+}
+
+const files = (await listFiles(srcRoot)).filter(file => extname(file) === '.ts')
+
+for (const file of files) {
+  const source = await readFile(file, 'utf8')
+  const path = relative(srcRoot, file)
+  const fileName = path.split('/').at(-1)
+
+  if (/[A-Z]/.test(fileName)) {
+    report(file, 'file names must use kebab-case')
+  }
+
+  const isPureLayer = path.startsWith('core/') || path.startsWith('domain/enterprise/')
+  if (isPureLayer) {
+    if (importsFrom(source, '@nestjs/') || importsFrom(source, '@prisma/')) {
+      report(file, 'core and enterprise cannot import NestJS or Prisma')
+    }
+    if (/from\s+['\"]@\/infra/.test(source)) {
+      report(file, 'core and enterprise cannot import infrastructure')
+    }
+  }
+
+  if (path.startsWith('domain/application/')) {
+    if (importsFrom(source, '@prisma/') || /from\s+['\"]@\/infra/.test(source)) {
+      report(file, 'application cannot import Prisma or infrastructure')
+    }
+
+    for (const match of source.matchAll(/import\s+\{([^}]+)\}\s+from\s+['\"]@nestjs\/common['\"]/g)) {
+      const imports = match[1].split(',').map(value => value.trim()).filter(Boolean)
+      if (imports.some(value => value !== 'Injectable')) {
+        report(file, 'application may import only Injectable from @nestjs/common')
+      }
+    }
+
+    if (importsFrom(source, '@nestjs/') && !/from\s+['\"]@nestjs\/common['\"]/.test(source)) {
+      report(file, 'application may use NestJS only through Injectable from @nestjs/common')
+    }
+  }
+
+  const isUseCase =
+    path.startsWith('domain/application/use-cases/') &&
+    !path.includes('/errors/') &&
+    !path.endsWith('.spec.ts')
+
+  if (isUseCase) {
+    if (!/import\s+\{\s*Injectable\s*\}\s+from\s+['\"]@nestjs\/common['\"]/.test(source)) {
+      report(file, 'use cases must import Injectable from @nestjs/common')
+    }
+
+    if (!/@Injectable\(\)/.test(source)) {
+      report(file, 'use cases must use the @Injectable() decorator')
+    }
+  }
+
+  if (path.includes('/controllers/') && importsFrom(source, '@prisma/')) {
+    report(file, 'controllers cannot import Prisma')
+  }
+}
+
+if (violations.length > 0) {
+  console.error('Architecture violations:')
+  for (const violation of violations) console.error(`- ${violation}`)
+  process.exit(1)
+}
+
+console.log('Architecture checks passed.')
+</file>
+
+<file path="src/domain/application/read-models/email-with-sender-receiver-names.ts">
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+
+export interface EmailWithSenderReceiverNamesProps {
+  emailId: UniqueEntityID
+  title: string
+  content: string
+  createdAt: Date
+  isSeen: boolean
+  senderId: UniqueEntityID
+  senderName: string
+  senderEmail: string
+  receiverId: UniqueEntityID
+  receiverName: string
+  receiverEmail: string
+}
+
+export class EmailWithSenderReceiverNames {
+  private constructor(
+    private readonly props: EmailWithSenderReceiverNamesProps,
+  ) {}
+
+  get emailId() {
+    return this.props.emailId
+  }
+
+  get title() {
+    return this.props.title
+  }
+
+  get content() {
+    return this.props.content
+  }
+
+  get createdAt() {
+    return this.props.createdAt
+  }
+
+  get isSeen() {
+    return this.props.isSeen
+  }
+
+  get senderId() {
+    return this.props.senderId
+  }
+
+  get senderName() {
+    return this.props.senderName
+  }
+
+  get senderEmail() {
+    return this.props.senderEmail
+  }
+
+  get receiverId() {
+    return this.props.receiverId
+  }
+
+  get receiverName() {
+    return this.props.receiverName
+  }
+
+  get receiverEmail() {
+    return this.props.receiverEmail
+  }
+
+  static create(props: EmailWithSenderReceiverNamesProps) {
+    return new EmailWithSenderReceiverNames(props)
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/fetch-recent-sent-emails.spec.ts">
+import { InMemoryEmailsRepository } from 'test/repositories/in-memory-emails-repository'
+import { FetchRecentSentEmailsUseCase } from './fetch-recent-sent-emails'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { makeEmail } from 'test/factories/make-email'
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { makeUser } from 'test/factories/make-user'
+
+let inMemoryUsersRepository: InMemoryUsersRepository
+let inMemoryEmailsRepository: InMemoryEmailsRepository
+let sut: FetchRecentSentEmailsUseCase
+
+describe('Fetch Recent Sent Emails', () => {
+  beforeEach(() => {
+    inMemoryUsersRepository = new InMemoryUsersRepository()
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUsersRepository,
+    )
+    sut = new FetchRecentSentEmailsUseCase(inMemoryEmailsRepository)
+  })
+
+  it('should be able to fetch recent sent emails', async () => {
+    const sender = makeUser({}, new UniqueEntityID('sender-01'))
+    const receiver = makeUser({
+      name: 'Carlos Drummond',
+    })
+
+    await inMemoryUsersRepository.create(sender)
+    await inMemoryUsersRepository.create(receiver)
+
+    await inMemoryEmailsRepository.create(
+      makeEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        createdAt: new Date(2024, 9, 3),
+      }),
+    )
+
+    await inMemoryEmailsRepository.create(
+      makeEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        createdAt: new Date(2024, 9, 4),
+      }),
+    )
+
+    await inMemoryEmailsRepository.create(
+      makeEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        createdAt: new Date(2024, 9, 5),
+      }),
+    )
+
+    const result = await sut.execute({
+      senderId: sender.id.toString(),
+    })
+
+    expect(result.value?.emails).toEqual([
+      expect.objectContaining({
+        createdAt: new Date(2024, 9, 5),
+        receiverName: receiver.name,
+      }),
+      expect.objectContaining({ createdAt: new Date(2024, 9, 4) }),
+      expect.objectContaining({ createdAt: new Date(2024, 9, 3) }),
+    ])
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/fetch-recent-sent-emails.ts">
+import { Either, right } from '@/core/either'
+import { EmailsRepository } from '../repositories/emails-repository'
+import { EmailWithSenderReceiverNames } from '../read-models/email-with-sender-receiver-names'
+import { Injectable } from '@nestjs/common'
+
+interface FetchRecentSentEmailsUseCaseRequest {
+  senderId: string
+}
+
+type FetchRecentSentEmailsUseCaseResponse = Either<
+  null,
+  {
+    emails: EmailWithSenderReceiverNames[]
+  }
+>
+
+@Injectable()
+export class FetchRecentSentEmailsUseCase {
+  constructor(private emailsRepository: EmailsRepository) {}
+
+  async execute({
+    senderId,
+  }: FetchRecentSentEmailsUseCaseRequest): Promise<FetchRecentSentEmailsUseCaseResponse> {
+    const emails = await this.emailsRepository.findManyBySenderId(senderId)
+
+    return right({
+      emails,
+    })
+  }
+}
+</file>
+
+<file path="src/infra/http/controllers/edit-profile-image.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
+import { UserFactory } from 'test/factories/make-user'
+import request from 'supertest'
+
+describe('Edit Profile Image (E2E)', () => {
+  let app: INestApplication
+  let prisma: PrismaService
+  let userFactory: UserFactory
+  let jwt: JwtService
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule, DataBaseModule],
+      providers: [UserFactory],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    prisma = moduleRef.get(PrismaService)
+    userFactory = moduleRef.get(UserFactory)
+    jwt = moduleRef.get(JwtService)
+
+    await app.init()
+  })
+
+  test('[PATCH] /my-image', async () => {
+    const user = await userFactory.makePrismaUser({
+      profileImage: 'Old Profile Image',
+    })
+
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+
+    const response = await request(app.getHttpServer())
+      .patch('/my-image')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        profileImage: 'New Profile Image',
+      })
+
+    expect(response.statusCode).toBe(204)
+
+    const userOnDatabase = await prisma.user.findUnique({
+      where: {
+        id: user.id.toString(),
+      },
+    })
+
+    expect(userOnDatabase?.profileImage).toBe('New Profile Image')
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/edit-profile-image.controller.ts">
+import z from 'zod'
+import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  Patch,
+  UnauthorizedException,
+} from '@nestjs/common'
+import { UpdateProfileImageUseCase } from '@/domain/application/use-cases/update-profile-image'
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
+
+const editProfileImageBodySchema = z.object({
+  profileImage: z.string(),
+})
+
+const bodyValidationPipe = new ZodValidationPipe(editProfileImageBodySchema)
+
+type EditProfileImageBodySchema = z.infer<typeof editProfileImageBodySchema>
+
+@Controller('/my-image')
+export class EditProfileImageController {
+  constructor(private editProfileImage: UpdateProfileImageUseCase) {}
+
+  @Patch()
+  @HttpCode(204)
+  async handle(
+    @Body(bodyValidationPipe) body: EditProfileImageBodySchema,
+    @CurrentUser() user: TokenSchema,
+  ) {
+    const { profileImage } = body
+    const userId = user.sub
+    const result = await this.editProfileImage.execute({
+      userId,
+      profileImage,
+    })
+
+    if (result.isLeft()) {
+      const error = result.value
+
+      if (error instanceof WrongCredentialsError) {
+        throw new UnauthorizedException(error.message)
+      }
+
+      throw new BadRequestException(error)
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/controllers/edit-user-name.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
+import request from 'supertest'
+import { UserFactory } from 'test/factories/make-user'
+
+describe('Edit User Name (E2E)', () => {
+  let app: INestApplication
+  let prisma: PrismaService
+  let userFactory: UserFactory
+  let jwt: JwtService
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule, DataBaseModule],
+      providers: [UserFactory],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    prisma = moduleRef.get(PrismaService)
+    userFactory = moduleRef.get(UserFactory)
+    jwt = moduleRef.get(JwtService)
+
+    await app.init()
+  })
+
+  test('[PATCH] /my-name', async () => {
+    const user = await userFactory.makePrismaUser({
+      profileImage: 'Old name',
+    })
+
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+
+    const response = await request(app.getHttpServer())
+      .patch('/my-name')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        userName: 'Carlos Drummond',
+      })
+
+    expect(response.statusCode).toBe(204)
+
+    const userOnDatabase = await prisma.user.findUnique({
+      where: {
+        id: user.id.toString(),
+      },
+    })
+
+    expect(userOnDatabase?.name).toBe('Carlos Drummond')
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/edit-user-name.controller.ts">
+import z from 'zod'
+import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  Patch,
+  UnauthorizedException,
+} from '@nestjs/common'
+import { UpdateUserNameUseCase } from '@/domain/application/use-cases/update-user-name'
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
+
+const editUserNameBodySchema = z.object({
+  userName: z.string().nonempty(),
+})
+
+const bodyValidationPipe = new ZodValidationPipe(editUserNameBodySchema)
+
+type EditUserNameBodySchema = z.infer<typeof editUserNameBodySchema>
+
+@Controller('/my-name')
+export class EditUserNameController {
+  constructor(private editUserName: UpdateUserNameUseCase) {}
+
+  @Patch()
+  @HttpCode(204)
+  async handle(
+    @Body(bodyValidationPipe) body: EditUserNameBodySchema,
+    @CurrentUser() user: TokenSchema,
+  ) {
+    const { userName } = body
+    const userId = user.sub
+    const result = await this.editUserName.execute({
+      userId,
+      name: userName,
+    })
+
+    if (result.isLeft()) {
+      const error = result.value
+
+      if (error instanceof WrongCredentialsError) {
+        throw new UnauthorizedException(error.message)
+      }
+
+      throw new BadRequestException(error)
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/controllers/fetch-recent-sent-emails.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
+import request from 'supertest'
+import { EmailFactory } from 'test/factories/make-email'
+import { UserFactory } from 'test/factories/make-user'
+
+describe('Fetch recent sent emails (E2E)', () => {
+  let app: INestApplication
+  let userFactory: UserFactory
+  let emailFactory: EmailFactory
+  let jwt: JwtService
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule, DataBaseModule],
+      providers: [UserFactory, EmailFactory],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    userFactory = moduleRef.get(UserFactory)
+    emailFactory = moduleRef.get(EmailFactory)
+    jwt = moduleRef.get(JwtService)
+
+    await app.init()
+  })
+
+  test('[GET] /sent-emails', async () => {
+    const sender = await userFactory.makePrismaUser()
+    const receiver = await userFactory.makePrismaUser({
+      name: 'Clarice Lispector',
+    })
+
+    const accessToken = jwt.sign({ sub: sender.id.toString() })
+
+    await Promise.all([
+      emailFactory.makePrismaEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        title: 'Question 01',
+      }),
+      emailFactory.makePrismaEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        title: 'Question 02',
+      }),
+      emailFactory.makePrismaEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        title: 'Question 03',
+      }),
+    ])
+
+    const response = await request(app.getHttpServer())
+      .get('/sent-emails')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send()
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: 'Question 01',
+          enviado_para: 'Clarice Lispector',
+        }),
+        expect.objectContaining({
+          title: 'Question 02',
+          enviado_para: 'Clarice Lispector',
+        }),
+        expect.objectContaining({
+          title: 'Question 03',
+          enviado_para: 'Clarice Lispector',
+        }),
+      ]),
+    )
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/fetch-recent-sent-emails.controller.ts">
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import { Controller, Get, HttpCode } from '@nestjs/common'
+import { FetchRecentSentEmailsUseCase } from '@/domain/application/use-cases/fetch-recent-sent-emails'
+import { EmailDetailsPresenterForSender } from '../presenters/email-presenter-for-sender'
+
+@Controller('/sent-emails')
+export class FetchRecentSentEmailsController {
+  constructor(private fetchRecentSentEmails: FetchRecentSentEmailsUseCase) {}
+
+  @Get()
+  @HttpCode(200)
+  async handle(@CurrentUser() user: TokenSchema) {
+    const userId = user.sub
+
+    const result = await this.fetchRecentSentEmails.execute({
+      senderId: userId,
+    })
+
+    if (!result.value) {
+      return null
+    }
+
+    const emails = result.value.emails
+    //const emailsPresenter = emails.map(this.emailDetailsPresenter.toHTTP)
+
+    return emails.map((email) => EmailDetailsPresenterForSender.toHTTP(email))
+  }
+}
+</file>
+
+<file path=".airules">
+# Regras de Arquitetura - CT Junior
+
+Leia `AGENTS.md` antes de implementar ou revisar código. Este arquivo resume somente os invariantes que ferramentas de IA devem aplicar.
+
+## Dependências
+
+```text
+infra -> domain/application -> domain/enterprise -> core
+```
+
+- `src/core` e `src/domain/enterprise`: TypeScript puro; proíbem `@nestjs/*`, `@prisma/*` e imports de `src/infra`.
+- `src/domain/application`: proíbe Prisma, HTTP e `src/infra`.
+- Casos de uso podem e devem usar apenas `Injectable` de `@nestjs/common`, conforme o padrão da CT Junior.
+- Nenhum caso de uso lança exceção HTTP ou recebe DTO/decorator de transporte.
+
+## Responsabilidades
+
+- Entidades e value objects representam estado e comportamento de domínio.
+- Casos de uso orquestram regras e retornam `Either` para erros esperados.
+- Repositórios abstratos pertencem a `domain/application`.
+- Prisma, mappers, autenticação e NestJS HTTP pertencem a `infra`.
+- Controllers validam com Zod, delegam a um caso de uso e mapeiam erro para HTTP.
+- Presenters convertem objetos da aplicação/domínio para respostas públicas.
+
+## Testes e convenções
+
+- Testes unitários usam repositórios em memória.
+- Testes E2E exercitam HTTP, autenticação e persistência.
+- Use inglês no código e `kebab-case` em arquivos.
+- Use `401` para autenticação ausente/inválida e `403` para usuário autenticado sem permissão.
+- Execute `npm run check:architecture`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` e `npm run test:e2e` antes da aprovação.
+</file>
+
+<file path="AGENTS.md">
+# Protocolo de Engenharia e Harness - CT Junior
+
+Este arquivo é a fonte principal de instruções para pessoas e agentes que trabalham neste template. O objetivo é produzir código compreendido pelo trainee, verificável por testes e compatível com a arquitetura adotada pela CT Junior.
+
+## 1. Fronteiras arquiteturais
+
+O projeto usa Clean Architecture e fundamentos táticos de DDD.
+
+```text
+infra -> application -> enterprise -> core
+```
+
+Regras obrigatórias:
+
+1. `src/core` e `src/domain/enterprise` são TypeScript puro. Não importam NestJS, Prisma nem `src/infra`.
+2. `src/domain/application` não importa Prisma, HTTP ou `src/infra`.
+3. Os casos de uso em `src/domain/application/use-cases` usam `@Injectable()` de `@nestjs/common`. Esta é uma convenção institucional da CT Junior para integração com o container do NestJS.
+4. Fora de `@Injectable()`, casos de uso não usam recursos do NestJS: não lançam exceções HTTP, não recebem DTOs HTTP e não acessam decorators de request.
+5. Erros de negócio esperados retornam `Either<Error, Success>`.
+6. Controllers validam entrada, chamam um caso de uso e traduzem erros de aplicação para HTTP.
+7. Controllers não acessam Prisma diretamente.
+8. Testes unitários de casos de uso usam repositórios em memória.
+9. Arquivos, classes e identificadores de código usam inglês; arquivos seguem `kebab-case`.
+
+## 2. Fluxo padrão de implementação
+
+Trabalhe por fatia vertical e nesta ordem:
+
+1. Especificar comportamento, entradas, saídas e erros.
+2. Modelar ou alterar entidade/value object quando houver regra de domínio.
+3. Atualizar o contrato abstrato do repositório.
+4. Escrever teste unitário e caso de uso.
+5. Implementar mapper e repositório Prisma.
+6. Implementar controller, validação Zod e presenter.
+7. Registrar providers e controllers nos módulos NestJS.
+8. Escrever testes E2E para o caminho feliz e erros relevantes.
+9. Executar os gates do projeto.
+
+Não faça renomeação mecânica de `Email` para `Post` sem revisar relações e invariantes. O sistema de e-mails é referência arquitetural; o Instagram possui outro domínio.
+
+## 3. Uso de agentes
+
+Use um único agente por padrão. Delegue apenas quando houver tarefas independentes e delimitadas.
+
+Exemplos adequados para subagentes:
+
+- um agente levanta impactos no domínio enquanto outro levanta impactos no contrato HTTP;
+- um agente implementa e outro revisa o diff concluído;
+- agentes analisam conjuntos diferentes de testes sem editar os mesmos arquivos.
+
+Evite subagentes quando:
+
+- a próxima etapa depende diretamente da anterior;
+- a tarefa é curta;
+- dois agentes precisariam alterar os mesmos arquivos;
+- a delegação custaria mais contexto do que o trabalho principal.
+
+### Developer Agent
+
+- Receber tarefa, escopo, arquivos esperados e critérios de aceitação.
+- Produzir um plano curto antes de editar.
+- Implementar a menor fatia completa.
+- Entregar diff e evidências dos testes.
+
+### Reviewer Agent
+
+- Receber o diff, os requisitos e os resultados dos gates.
+- Não reimplementar a feature durante a primeira revisão.
+- Verificar fronteiras, regras de negócio, testes e contrato HTTP.
+- Emitir `APROVADO` ou uma lista priorizada de ajustes com evidências.
+
+## 4. Gestão de contexto e tokens
+
+Antes de uma tarefa assistida, registre:
+
+- objetivo e critério de aceite;
+- arquivos que podem ser alterados;
+- documentos realmente necessários;
+- decisão de usar um ou mais agentes;
+- orçamento de tokens, quando a ferramenta permitir defini-lo.
+
+Depois da tarefa, registre:
+
+- agentes usados e justificativa;
+- tentativas/retrabalho;
+- uso de tokens observado, quando disponível;
+- gates executados;
+- decisão humana que não poderia ser delegada.
+
+O objetivo não é minimizar tokens a qualquer custo. Compare consumo com correção, cobertura, tempo e retrabalho.
+
+## 5. Skills
+
+Skills encapsulam fluxos repetíveis, não conversas completas.
+
+Ao criar ou atualizar uma skill:
+
+1. Extrair apenas invariantes e passos que se repetiram em mais de uma tarefa.
+2. Definir claramente quando a skill deve ser acionada.
+3. Evitar duplicar conteúdo que já possui uma fonte canônica no repositório.
+4. Validar o `SKILL.md`.
+5. Testar a skill em uma tarefa nova antes de adotá-la como padrão.
+6. Revisar scripts e instruções como código privilegiado.
+
+A skill deste template está em `.agents/skills/ct-backend-workflow/SKILL.md`.
+
+## 6. Gates
+
+Antes de concluir uma mudança:
+
+```bash
+npm run check:architecture
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+```
+
+O E2E requer PostgreSQL disponível. Se um gate não puder ser executado, declare a limitação; não reporte aprovação completa.
+</file>
+
+<file path="eslint.config.mjs">
+import eslint from '@eslint/js'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+
+export default tseslint.config(
+  {
+    ignores: ['dist/**', 'dist-test/**', 'node_modules/**', 'coverage/**'],
+  },
+  eslint.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: ['**/*.ts'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.vitest,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+)
+</file>
+
+<file path="prisma/migrations/20251005204932_create_user_and_email_models/migration.sql">
+-- CreateTable
+CREATE TABLE "users" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "password" TEXT NOT NULL,
+    "profile_image" TEXT,
+
+    CONSTRAINT "users_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "emails" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "data" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "content" TEXT NOT NULL,
+    "is_seen" BOOLEAN NOT NULL DEFAULT false,
+    "sender_id" TEXT NOT NULL,
+    "receiver_id" TEXT NOT NULL,
+
+    CONSTRAINT "emails_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
+
+-- AddForeignKey
+ALTER TABLE "emails" ADD CONSTRAINT "emails_sender_id_fkey" FOREIGN KEY ("sender_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "emails" ADD CONSTRAINT "emails_receiver_id_fkey" FOREIGN KEY ("receiver_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+</file>
+
+<file path="prisma/migrations/migration_lock.toml">
+# Please do not edit this file manually
+# It should be added in your version-control system (e.g., Git)
+provider = "postgresql"
+</file>
+
+<file path="prisma/schema.prisma">
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  //output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String  @id @default(uuid())
+  name         String
+  email        String  @unique
+  password     String
+  profileImage String? @map("profile_image")
+
+  sentEmails     Email[] @relation("SentEmails")
+  receivedEmails Email[] @relation("ReceivedEmails")
+
+  @@map("users")
+}
+
+model Email {
+  id         String   @id @default(uuid())
+  title      String
+  data       DateTime @default(now())
+  content    String
+  isSeen     Boolean  @default(false) @map("is_seen")
+  senderId   String   @map("sender_id")
+  receiverId String   @map("receiver_id")
+
+  sender   User @relation("SentEmails", fields: [senderId], references: [id])
+  receiver User @relation("ReceivedEmails", fields: [receiverId], references: [id])
+
+  @@map("emails")
+}
+</file>
+
+<file path="src/core/entities/types/optional.ts">
+/**
+ * Make some property optional on type
+ *
+ * @example
+ * ```typescript
+ * type Post {
+ *  id: string;
+ *  name: string;
+ *  email: string;
+ * }
+ *
+ * Optional<Post, 'id' | 'email'>
+ * ```
+ **/
+
+export type Optional<T, K extends keyof T> = Pick<Partial<T>, K> & Omit<T, K>
+</file>
+
+<file path="src/core/entities/entity.ts">
+import { UniqueEntityID } from './unique-entity-id'
+
+export class Entity<Props> {
+  private _id: UniqueEntityID
+  protected props: Props
+
+  get id() {
+    return this._id
+  }
+
+  protected constructor(props: Props, id?: UniqueEntityID) {
+    this.props = props
+    this._id = id ?? new UniqueEntityID()
+  }
+}
+</file>
+
+<file path="src/core/entities/unique-entity-id.ts">
+import { randomUUID } from 'node:crypto'
+
+export class UniqueEntityID {
+  private value: string
+
+  toString() {
+    return this.value
+  }
+
+  toValue() {
+    return this.value
+  }
+
+  public equals(id: UniqueEntityID): boolean {
+    if (id === null || id === undefined) {
+      return false
+    }
+
+    if (!(id instanceof UniqueEntityID)) {
+      return false
+    }
+
+    if (id.toValue() === this.value) {
+      return true
+    }
+
+    return false
+  }
+
+  constructor(value?: string) {
+    this.value = value ?? randomUUID()
+  }
+}
+</file>
+
+<file path="src/core/errors/errors/not-allowed-error.ts">
+import { UseCaseError } from '../use-case-error'
+
+export class NotAllowedError extends Error implements UseCaseError {
+  constructor() {
+    super('Not allowed')
+  }
+}
+</file>
+
+<file path="src/core/errors/use-case-error.ts">
+export interface UseCaseError {
+  message: string
+}
+</file>
+
+<file path="src/core/repositories/pagination-params.ts">
+export interface PaginationParams {
+  page: number
+}
+</file>
+
+<file path="src/core/either.ts">
+// Error
+export class Left<L, R> {
+  readonly value: L
+
+  constructor(value: L) {
+    this.value = value
+  }
+
+  isRight(): this is Right<L, R> {
+    return false
+  }
+
+  isLeft(): this is Left<L, R> {
+    return true
+  }
+}
+
+// Success
+export class Right<L, R> {
+  readonly value: R
+
+  constructor(value: R) {
+    this.value = value
+  }
+
+  isRight(): this is Right<L, R> {
+    return true
+  }
+
+  isLeft(): this is Left<L, R> {
+    return false
+  }
+}
+
+export type Either<L, R> = Left<L, R> | Right<L, R>
+
+export const left = <L, R>(value: L): Either<L, R> => {
+  return new Left(value)
+}
+
+export const right = <L, R>(value: R): Either<L, R> => {
+  return new Right(value)
+}
+</file>
+
+<file path="src/domain/application/cryptography/encrypter.ts">
+export abstract class Encrypter {
+  abstract encrypt(payload: Record<string, unknown>): Promise<string>
+}
+</file>
+
+<file path="src/domain/application/cryptography/hash-comparer.ts">
+export abstract class HashComparer {
+  abstract compare(plain: string, hash: string): Promise<boolean>
+}
+</file>
+
+<file path="src/domain/application/cryptography/hash-generator.ts">
+export abstract class HashGenerator {
+  abstract hash(plain: string): Promise<string>
+}
+</file>
+
+<file path="src/domain/application/repositories/emails-repository.ts">
+import { Email } from '@/domain/enterprise/entities/email'
+import { EmailWithSenderReceiverNames } from '../read-models/email-with-sender-receiver-names'
+
+export abstract class EmailsRepository {
+  abstract findById(id: string): Promise<Email | null>
+  abstract findDetailsById(
+    id: string,
+  ): Promise<EmailWithSenderReceiverNames | null>
+  abstract findManyByReceiverId(
+    receiverId: string,
+  ): Promise<EmailWithSenderReceiverNames[]>
+  abstract findManyBySenderId(
+    senderId: string,
+  ): Promise<EmailWithSenderReceiverNames[]>
+  abstract create(email: Email): Promise<void>
+  abstract save(email: Email): Promise<void>
+  abstract delete(email: Email): Promise<void>
+}
+</file>
+
+<file path="src/domain/application/repositories/users-repository.ts">
+import { User } from '@/domain/enterprise/entities/user'
+
+export abstract class UsersRepository {
+  abstract findById(id: string): Promise<User | null>
+  abstract findByEmail(email: string): Promise<User | null>
+  abstract save(user: User): Promise<void>
+  abstract create(user: User): Promise<void>
+}
+</file>
+
+<file path="src/domain/application/use-cases/errors/resource-not-found-error.ts">
+import { UseCaseError } from '@/core/errors/use-case-error'
+
+export class ResourceNotFoundError extends Error implements UseCaseError {
+  constructor() {
+    super(`Resource not found.`)
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/errors/user-already-exists-error.ts">
+import { UseCaseError } from '@/core/errors/use-case-error'
+
+export class UserAlreadyExistsError extends Error implements UseCaseError {
+  constructor(identifier: string) {
+    super(`User "${identifier}" already exists.`)
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/errors/wrong-credentials-error.ts">
+import { UseCaseError } from '@/core/errors/use-case-error'
+
+export class WrongCredentialsError extends Error implements UseCaseError {
+  constructor() {
+    super(`Credentials are not valid.`)
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/authenticate-user.spec.ts">
+import { FakeHasher } from 'test/cryptography/fake-hasher'
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { FakeEncrypter } from 'test/cryptography/fake-encrypter'
+import { AuthenticateUserUseCase } from './authenticate-user'
+import { makeUser } from 'test/factories/make-user'
+import { WrongCredentialsError } from './errors/wrong-credentials-error'
+
+let inMemoryUsersRepository: InMemoryUsersRepository
+let fakeHasher: FakeHasher
+let encrypter: FakeEncrypter
+
+let sut: AuthenticateUserUseCase
+
+describe('Authenticate User', () => {
+  beforeEach(() => {
+    inMemoryUsersRepository = new InMemoryUsersRepository()
+    fakeHasher = new FakeHasher()
+    encrypter = new FakeEncrypter()
+
+    sut = new AuthenticateUserUseCase(
+      inMemoryUsersRepository,
+      fakeHasher,
+      encrypter,
+    )
+  })
+
+  it('should be able to authenticate an user', async () => {
+    const user = makeUser({
+      email: 'fernandopessoa@example.com',
+      password: await fakeHasher.hash('123456'),
+    })
+
+    inMemoryUsersRepository.items.push(user)
+
+    const result = await sut.execute({
+      email: 'fernandopessoa@example.com',
+      password: '123456',
+    })
+
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({
+      accessToken: expect.any(String),
+    })
+  })
+
+  it('should not be able to authenticate with a wrong password', async () => {
+    const user = makeUser({
+      email: 'fernandopessoa@example.com',
+      password: await fakeHasher.hash('123456'),
+    })
+
+    inMemoryUsersRepository.items.push(user)
+
+    const result = await sut.execute({
+      email: 'fernandopessoa@example.com',
+      password: '123457',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(WrongCredentialsError)
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/authenticate-user.ts">
+import { Either, left, right } from '@/core/either'
+import { WrongCredentialsError } from './errors/wrong-credentials-error'
+import { UsersRepository } from '../repositories/users-repository'
+import { HashComparer } from '../cryptography/hash-comparer'
+import { Encrypter } from '../cryptography/encrypter'
+import { Injectable } from '@nestjs/common'
+
+interface AuthenticateUserUseCaseRequest {
+  email: string
+  password: string
+}
+
+type AuthenticateUserUseCaseResponse = Either<
+  WrongCredentialsError,
+  {
+    accessToken: string
+  }
+>
+
+@Injectable()
+export class AuthenticateUserUseCase {
+  constructor(
+    private usersRepository: UsersRepository,
+    private hashComparer: HashComparer,
+    private encrypter: Encrypter,
+  ) {}
+
+  async execute({
+    email,
+    password,
+  }: AuthenticateUserUseCaseRequest): Promise<AuthenticateUserUseCaseResponse> {
+    const user = await this.usersRepository.findByEmail(email)
+
+    if (!user) {
+      return left(new WrongCredentialsError())
+    }
+
+    const isPasswordValid = await this.hashComparer.compare(
+      password,
+      user.password,
+    )
+
+    if (!isPasswordValid) {
+      return left(new WrongCredentialsError())
+    }
+
+    const accessToken = await this.encrypter.encrypt({
+      sub: user.id.toString(),
+    })
+
+    return right({
+      accessToken,
+    })
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/delete-email.spec.ts">
+import { DeleteEmailUseCase } from './delete-email'
+import { makeEmail } from 'test/factories/make-email'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { InMemoryEmailsRepository } from 'test/repositories/in-memory-emails-repository'
+
+let inMemoryUserRepository: InMemoryUsersRepository
+let inMemoryEmailsRepository: InMemoryEmailsRepository
+let sut: DeleteEmailUseCase
+
+describe('Delete Email', () => {
+  beforeEach(() => {
+    inMemoryUserRepository = new InMemoryUsersRepository()
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUserRepository,
+    )
+    sut = new DeleteEmailUseCase(inMemoryEmailsRepository)
+  })
+
+  it('should be able to delete an email', async () => {
+    await inMemoryEmailsRepository.create(
+      makeEmail(
+        {
+          senderId: new UniqueEntityID('123456'),
+        },
+        new UniqueEntityID('email-01'),
+      ),
+    )
+
+    await sut.execute({
+      senderId: '123456',
+      emailId: 'email-01',
+    })
+
+    expect(inMemoryEmailsRepository.items).toHaveLength(0)
+  })
+
+  it('should not be able to delete an email already seen by the receiver', async () => {
+    await inMemoryEmailsRepository.create(
+      makeEmail(
+        {
+          senderId: new UniqueEntityID('123456'),
+        },
+        new UniqueEntityID('email-01'),
+      ),
+    )
+
+    inMemoryEmailsRepository.items[0].isSeen = true
+
+    const result = await sut.execute({
+      senderId: '123456',
+      emailId: 'email-01',
+    })
+
+    expect(inMemoryEmailsRepository.items).toHaveLength(1)
+    expect(result.value).toBeInstanceOf(NotAllowedError)
+  })
+
+  it('should not be able to delete from another sender email ', async () => {
+    await inMemoryEmailsRepository.create(
+      makeEmail(
+        {
+          senderId: new UniqueEntityID('123456'),
+        },
+        new UniqueEntityID('email-01'),
+      ),
+    )
+
+    const result = await sut.execute({
+      senderId: 'wrong',
+      emailId: 'email-01',
+    })
+
+    expect(inMemoryEmailsRepository.items).toHaveLength(1)
+    expect(result.value).toBeInstanceOf(NotAllowedError)
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/delete-email.ts">
+import { Either, left, right } from '@/core/either'
+import { ResourceNotFoundError } from './errors/resource-not-found-error'
+import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
+import { EmailsRepository } from '../repositories/emails-repository'
+import { Injectable } from '@nestjs/common'
+
+interface DeleteEmailUseCaseRequest {
+  senderId: string
+  emailId: string
+}
+
+type DeleteEmailUseCaseResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  null
+>
+
+@Injectable()
+export class DeleteEmailUseCase {
+  constructor(private emailsRepository: EmailsRepository) {}
+
+  async execute({
+    senderId,
+    emailId,
+  }: DeleteEmailUseCaseRequest): Promise<DeleteEmailUseCaseResponse> {
+    const email = await this.emailsRepository.findById(emailId)
+
+    if (!email) {
+      return left(new ResourceNotFoundError())
+    }
+
+    if (email.isSeen) {
+      return left(new NotAllowedError())
+    }
+
+    if (email.senderId.toString() !== senderId) {
+      return left(new NotAllowedError())
+    }
+
+    await this.emailsRepository.delete(email)
+
+    return right(null)
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/fetch-email-by-id.spec.ts">
+import { makeEmail } from 'test/factories/make-email'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { FetchEmailByIdUseCase } from './fetch-email-by-id'
+import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { InMemoryEmailsRepository } from 'test/repositories/in-memory-emails-repository'
+
+let inMemoryUserRepository: InMemoryUsersRepository
+let inMemoryEmailsRepository: InMemoryEmailsRepository
+let sut: FetchEmailByIdUseCase
+
+describe('Fetch Email by Id', () => {
+  beforeEach(() => {
+    inMemoryUserRepository = new InMemoryUsersRepository()
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUserRepository,
+    )
+    sut = new FetchEmailByIdUseCase(inMemoryEmailsRepository)
+  })
+
+  it('should be able to fetch an email', async () => {
+    await inMemoryEmailsRepository.create(
+      makeEmail(
+        {
+          receiverId: new UniqueEntityID('123456'),
+        },
+        new UniqueEntityID('email-01'),
+      ),
+    )
+
+    const result = await sut.execute({
+      userId: '123456',
+      emailId: 'email-01',
+    })
+
+    expect(result.isRight()).toBe(true)
+  })
+
+  it('should not be able to fetch an email using wrong credentials', async () => {
+    await inMemoryEmailsRepository.create(
+      makeEmail(
+        {
+          senderId: new UniqueEntityID('123456'),
+        },
+        new UniqueEntityID('email-01'),
+      ),
+    )
+
+    const result = await sut.execute({
+      userId: 'wrong',
+      emailId: 'email-01',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(NotAllowedError)
+  })
+
+  it('should be able to update the email view status when searching by id', async () => {
+    await inMemoryEmailsRepository.create(
+      makeEmail(
+        {
+          receiverId: new UniqueEntityID('123456'),
+        },
+        new UniqueEntityID('email-01'),
+      ),
+    )
+
+    await inMemoryEmailsRepository.create(
+      makeEmail(
+        {
+          receiverId: new UniqueEntityID('123456'),
+        },
+        new UniqueEntityID('email-02'),
+      ),
+    )
+
+    const result = await sut.execute({
+      userId: '123456',
+      emailId: 'email-01',
+    })
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryEmailsRepository.items[0].isSeen).toBe(true)
+    expect(inMemoryEmailsRepository.items[1].isSeen).toBe(false)
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/fetch-email-by-id.ts">
+import { Either, left, right } from '@/core/either'
+import { Email } from '@/domain/enterprise/entities/email'
+import { EmailsRepository } from '../repositories/emails-repository'
+import { ResourceNotFoundError } from './errors/resource-not-found-error'
+import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
+import { Injectable } from '@nestjs/common'
+
+interface FetchEmailByIdUseCaseRequest {
+  userId: string
+  emailId: string
+}
+
+type FetchEmailByIdUseCaseResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  {
+    email: Email
+  }
+>
+
+@Injectable()
+export class FetchEmailByIdUseCase {
+  constructor(private emailsRepository: EmailsRepository) {}
+
+  async execute({
+    userId,
+    emailId,
+  }: FetchEmailByIdUseCaseRequest): Promise<FetchEmailByIdUseCaseResponse> {
+    const email = await this.emailsRepository.findById(emailId)
+
+    if (!email) {
+      return left(new ResourceNotFoundError())
+    }
+
+    if (
+      email.senderId.toString() !== userId &&
+      email.receiverId.toString() !== userId
+    ) {
+      return left(new NotAllowedError())
+    }
+
+    if (email.receiverId.toString() === userId) {
+      email.isSeen = true
+
+      await this.emailsRepository.save(email)
+    }
+
+    return right({
+      email,
+    })
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/fetch-email-details-by-id.ts">
+import { Either, left, right } from '@/core/either'
+import { EmailsRepository } from '../repositories/emails-repository'
+import { ResourceNotFoundError } from './errors/resource-not-found-error'
+import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
+import { Injectable } from '@nestjs/common'
+import { EmailWithSenderReceiverNames } from '../read-models/email-with-sender-receiver-names'
+
+interface FetchEmailByIdUseCaseRequest {
+  userId: string
+  emailId: string
+}
+
+type FetchEmailByIdUseCaseResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  {
+    email: EmailWithSenderReceiverNames
+  }
+>
+
+@Injectable()
+export class FetchEmailDetailsByIdUseCase {
+  constructor(private emailsRepository: EmailsRepository) {}
+
+  async execute({
+    userId,
+    emailId,
+  }: FetchEmailByIdUseCaseRequest): Promise<FetchEmailByIdUseCaseResponse> {
+    const email = await this.emailsRepository.findDetailsById(emailId)
+
+    if (!email) {
+      return left(new ResourceNotFoundError())
+    }
+
+    if (
+      email.senderId.toString() !== userId &&
+      email.receiverId.toString() !== userId
+    ) {
+      return left(new NotAllowedError())
+    }
+
+    return right({
+      email,
+    })
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/fetch-recent-received-emails.spec.ts">
+import { InMemoryEmailsRepository } from 'test/repositories/in-memory-emails-repository'
+import { FetchRecentReceivedEmailsUseCase } from './fetch-recent-received-emails'
+import { makeEmail } from 'test/factories/make-email'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { makeUser } from 'test/factories/make-user'
+
+let inMemoryUserRepository: InMemoryUsersRepository
+let inMemoryEmailsRepository: InMemoryEmailsRepository
+let sut: FetchRecentReceivedEmailsUseCase
+
+describe('Fetch Recent Received Emails', () => {
+  beforeEach(() => {
+    inMemoryUserRepository = new InMemoryUsersRepository()
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUserRepository,
+    )
+    sut = new FetchRecentReceivedEmailsUseCase(inMemoryEmailsRepository)
+  })
+
+  it('should be able to fetch recent received emails', async () => {
+    const sender = makeUser({
+      name: 'Clarice Lispector',
+    })
+    const receiver = makeUser({}, new UniqueEntityID('receiver-01'))
+
+    await inMemoryUserRepository.create(sender)
+    await inMemoryUserRepository.create(receiver)
+
+    await inMemoryEmailsRepository.create(
+      makeEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        createdAt: new Date(2024, 9, 3),
+      }),
+    )
+
+    await inMemoryEmailsRepository.create(
+      makeEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        createdAt: new Date(2024, 9, 4),
+      }),
+    )
+
+    await inMemoryEmailsRepository.create(
+      makeEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        createdAt: new Date(2024, 9, 5),
+      }),
+    )
+
+    const result = await sut.execute({
+      receiverId: receiver.id.toString(),
+    })
+
+    expect(result.value?.emails).toEqual([
+      expect.objectContaining({
+        senderName: sender.name,
+        createdAt: new Date(2024, 9, 5),
+      }),
+      expect.objectContaining({
+        senderName: sender.name,
+        createdAt: new Date(2024, 9, 4),
+      }),
+      expect.objectContaining({
+        senderName: sender.name,
+        createdAt: new Date(2024, 9, 3),
+      }),
+    ])
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/fetch-recent-received-emails.ts">
+import { Either, right } from '@/core/either'
+import { EmailsRepository } from '../repositories/emails-repository'
+import { EmailWithSenderReceiverNames } from '../read-models/email-with-sender-receiver-names'
+import { Injectable } from '@nestjs/common'
+
+interface FetchRecentReceivedEmailsUseCaseRequest {
+  receiverId: string
+}
+
+type FetchRecentReceivedEmailsUseCaseResponse = Either<
+  null,
+  {
+    emails: EmailWithSenderReceiverNames[]
+  }
+>
+
+@Injectable()
+export class FetchRecentReceivedEmailsUseCase {
+  constructor(private emailsRepository: EmailsRepository) {}
+
+  async execute({
+    receiverId,
+  }: FetchRecentReceivedEmailsUseCaseRequest): Promise<FetchRecentReceivedEmailsUseCaseResponse> {
+    const emails = await this.emailsRepository.findManyByReceiverId(receiverId)
+
+    return right({
+      emails,
+    })
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/register-user.spec.ts">
+import { FakeHasher } from 'test/cryptography/fake-hasher'
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { RegisterUserUseCase } from './register-user'
+
+let inMemoryUsersRepository: InMemoryUsersRepository
+let fakeHasher: FakeHasher
+
+let sut: RegisterUserUseCase
+
+describe('Register User', () => {
+  beforeEach(() => {
+    inMemoryUsersRepository = new InMemoryUsersRepository()
+    fakeHasher = new FakeHasher()
+
+    sut = new RegisterUserUseCase(inMemoryUsersRepository, fakeHasher)
+  })
+
+  it('should be able to register a new user', async () => {
+    const result = await sut.execute({
+      name: 'Fernando Pessoa',
+      email: 'fernandopessoa@example.com',
+      password: '123456',
+    })
+
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({
+      user: inMemoryUsersRepository.items[0],
+    })
+  })
+
+  it('should hash user password upon registration', async () => {
+    const result = await sut.execute({
+      name: 'Fernando Pessoa',
+      email: 'fernandopessoa@example.com',
+      password: '123456',
+    })
+
+    const hashedPassword = await fakeHasher.hash('123456')
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryUsersRepository.items[0].password).toEqual(hashedPassword)
+  })
+
+  it('should be able to set user profile image upon registration', async () => {
+    const result = await sut.execute({
+      name: 'Fernando Pessoa',
+      email: 'fernandopessoa@example.com',
+      password: '123456',
+      profileImage: 'google.com',
+    })
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryUsersRepository.items[0].profileImage).toEqual('google.com')
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/register-user.ts">
+import { Either, left, right } from '@/core/either'
+import { UserAlreadyExistsError } from './errors/user-already-exists-error'
+import { User } from '@/domain/enterprise/entities/user'
+import { UsersRepository } from '../repositories/users-repository'
+import { HashGenerator } from '../cryptography/hash-generator'
+import { Injectable } from '@nestjs/common'
+
+interface RegisterUserUseCaseRequest {
+  name: string
+  email: string
+  password: string
+  profileImage?: string
+}
+
+type RegisterUserUseCaseResponse = Either<
+  UserAlreadyExistsError,
+  {
+    user: User
+  }
+>
+
+@Injectable()
+export class RegisterUserUseCase {
+  constructor(
+    private usersRepository: UsersRepository,
+    private hashGenerator: HashGenerator,
+  ) {}
+
+  async execute({
+    name,
+    email,
+    password,
+    profileImage,
+  }: RegisterUserUseCaseRequest): Promise<RegisterUserUseCaseResponse> {
+    const userWithSameEmail = await this.usersRepository.findByEmail(email)
+
+    if (userWithSameEmail) {
+      return left(new UserAlreadyExistsError(email))
+    }
+
+    const hashedPassword = await this.hashGenerator.hash(password)
+
+    const user = User.create({
+      name,
+      email,
+      password: hashedPassword,
+      profileImage,
+    })
+
+    await this.usersRepository.create(user)
+
+    return right({
+      user,
+    })
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/send-email.spec.ts">
+import { InMemoryEmailsRepository } from 'test/repositories/in-memory-emails-repository'
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { SendEmailUseCase } from './send-email'
+import { makeUser } from 'test/factories/make-user'
+import { ResourceNotFoundError } from './errors/resource-not-found-error'
+
+let inMemoryUsersRepository: InMemoryUsersRepository
+let inMemoryEmailsRepository: InMemoryEmailsRepository
+let sut: SendEmailUseCase
+
+describe('Send Email', () => {
+  beforeEach(() => {
+    inMemoryUsersRepository = new InMemoryUsersRepository()
+    inMemoryEmailsRepository = new InMemoryEmailsRepository(
+      inMemoryUsersRepository,
+    )
+
+    sut = new SendEmailUseCase(
+      inMemoryEmailsRepository,
+      inMemoryUsersRepository,
+    )
+  })
+
+  it('should be able to send an email to an existing user', async () => {
+    const sender = makeUser()
+    const receiver = makeUser()
+
+    inMemoryUsersRepository.items.push(sender)
+    inMemoryUsersRepository.items.push(receiver)
+
+    const result = await sut.execute({
+      title: 'Alienista',
+      content: 'Email content',
+      senderId: sender.id.toString(),
+      receiverEmail: receiver.email,
+    })
+
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({
+      email: inMemoryEmailsRepository.items[0],
+    })
+  })
+
+  it('should not be able to send an email to a not existing user', async () => {
+    const sender = makeUser()
+
+    inMemoryUsersRepository.items.push(sender)
+
+    const result = await sut.execute({
+      title: 'Alienista',
+      content: 'Email content',
+      senderId: sender.id.toString(),
+      receiverEmail: 'fernandopessoa@exemple.com',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/send-email.ts">
+import { Either, left, right } from '@/core/either'
+import { ResourceNotFoundError } from './errors/resource-not-found-error'
+import { Email } from '@/domain/enterprise/entities/email'
+import { EmailsRepository } from '../repositories/emails-repository'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { UsersRepository } from '../repositories/users-repository'
+import { Injectable } from '@nestjs/common'
+
+interface SendEmailUseCaseRequest {
+  senderId: string
+  receiverEmail: string
+  title: string
+  content: string
+}
+
+type SendEmailUseCaseResponse = Either<
+  ResourceNotFoundError,
+  {
+    email: Email
+  }
+>
+
+@Injectable()
+export class SendEmailUseCase {
+  constructor(
+    private emailsRepository: EmailsRepository,
+    private usersRepository: UsersRepository,
+  ) {}
+
+  async execute({
+    title,
+    content,
+    senderId,
+    receiverEmail,
+  }: SendEmailUseCaseRequest): Promise<SendEmailUseCaseResponse> {
+    const receiverExists = await this.usersRepository.findByEmail(receiverEmail)
+
+    if (!receiverExists) {
+      return left(new ResourceNotFoundError())
+    }
+
+    const email = Email.create({
+      title,
+      content,
+      senderId: new UniqueEntityID(senderId),
+      receiverId: new UniqueEntityID(receiverExists.id.toString()),
+      isSeen: false,
+    })
+
+    await this.emailsRepository.create(email)
+
+    return right({
+      email,
+    })
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/update-profile-image.spec.ts">
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { UpdateProfileImageUseCase } from './update-profile-image'
+import { makeUser } from 'test/factories/make-user'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+
+let inMemoryUsersRepository: InMemoryUsersRepository
+let sut: UpdateProfileImageUseCase
+
+describe('Update Profile Image', () => {
+  beforeEach(() => {
+    inMemoryUsersRepository = new InMemoryUsersRepository()
+    sut = new UpdateProfileImageUseCase(inMemoryUsersRepository)
+  })
+
+  it('should be able to update the profile image', async () => {
+    await inMemoryUsersRepository.create(
+      makeUser(
+        {
+          profileImage: 'sem foto',
+        },
+        new UniqueEntityID('123456'),
+      ),
+    )
+
+    const result = await sut.execute({
+      userId: '123456',
+      profileImage: 'google.com',
+    })
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryUsersRepository.items[0].profileImage).toEqual('google.com')
+  })
+
+  it('should not be able to update another user profile image', async () => {
+    await inMemoryUsersRepository.create(
+      makeUser(
+        {
+          profileImage: 'sem foto',
+        },
+        new UniqueEntityID('123456'),
+      ),
+    )
+
+    const result = await sut.execute({
+      userId: 'wrong',
+      profileImage: 'google.com',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(inMemoryUsersRepository.items[0].profileImage).toEqual('sem foto')
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/update-profile-image.ts">
+import { Either, left, right } from '@/core/either'
+import { User } from '@/domain/enterprise/entities/user'
+import { UsersRepository } from '../repositories/users-repository'
+import { WrongCredentialsError } from './errors/wrong-credentials-error'
+import { Injectable } from '@nestjs/common'
+
+interface UpdateProfileImageUseCaseRequest {
+  userId: string
+  profileImage: string
+}
+
+type UpdateProfileImageUseCaseResponse = Either<
+  WrongCredentialsError,
+  {
+    user: User
+  }
+>
+
+@Injectable()
+export class UpdateProfileImageUseCase {
+  constructor(private usersRepository: UsersRepository) {}
+
+  async execute({
+    userId,
+    profileImage,
+  }: UpdateProfileImageUseCaseRequest): Promise<UpdateProfileImageUseCaseResponse> {
+    const user = await this.usersRepository.findById(userId)
+
+    if (!user) {
+      return left(new WrongCredentialsError())
+    }
+
+    user.profileImage = profileImage
+
+    await this.usersRepository.save(user)
+
+    return right({
+      user,
+    })
+  }
+}
+</file>
+
+<file path="src/domain/application/use-cases/update-user-name.spec.ts">
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository'
+import { makeUser } from 'test/factories/make-user'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { UpdateUserNameUseCase } from './update-user-name'
+
+let inMemoryUsersRepository: InMemoryUsersRepository
+let sut: UpdateUserNameUseCase
+
+describe('Update User Name', () => {
+  beforeEach(() => {
+    inMemoryUsersRepository = new InMemoryUsersRepository()
+    sut = new UpdateUserNameUseCase(inMemoryUsersRepository)
+  })
+
+  it('should be able to update the user name', async () => {
+    await inMemoryUsersRepository.create(
+      makeUser(
+        {
+          name: 'Fernando Pessoa',
+        },
+        new UniqueEntityID('123456'),
+      ),
+    )
+
+    const result = await sut.execute({
+      userId: '123456',
+      name: 'Carlos Drummond',
+    })
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryUsersRepository.items[0].name).toEqual('Carlos Drummond')
+  })
+
+  it('should not be able to update another user name', async () => {
+    await inMemoryUsersRepository.create(
+      makeUser(
+        {
+          name: 'Fernando Pessoa',
+        },
+        new UniqueEntityID('123456'),
+      ),
+    )
+
+    const result = await sut.execute({
+      userId: 'wrong',
+      name: 'Carlos Drummond',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(inMemoryUsersRepository.items[0].name).toEqual('Fernando Pessoa')
+  })
+})
+</file>
+
+<file path="src/domain/application/use-cases/update-user-name.ts">
+import { Either, left, right } from '@/core/either'
+import { WrongCredentialsError } from './errors/wrong-credentials-error'
+import { User } from '@/domain/enterprise/entities/user'
+import { UsersRepository } from '../repositories/users-repository'
+import { Injectable } from '@nestjs/common'
+
+interface UpdateUserNameUseCaseRequest {
+  userId: string
+  name: string
+}
+
+type UpdateUserNameUseCaseResponse = Either<
+  WrongCredentialsError,
+  {
+    user: User
+  }
+>
+
+@Injectable()
+export class UpdateUserNameUseCase {
+  constructor(private usersRepository: UsersRepository) {}
+
+  async execute({
+    userId,
+    name,
+  }: UpdateUserNameUseCaseRequest): Promise<UpdateUserNameUseCaseResponse> {
+    const user = await this.usersRepository.findById(userId)
+
+    if (!user) {
+      return left(new WrongCredentialsError())
+    }
+
+    user.name = name
+
+    await this.usersRepository.save(user)
+
+    return right({
+      user,
+    })
+  }
+}
+</file>
+
+<file path="src/domain/enterprise/entities/email.ts">
+import { Entity } from '@/core/entities/entity'
+import { Optional } from '@/core/entities/types/optional'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+
+export interface EmailProps {
+  title: string
+  createdAt: Date
+  content: string
+  isSeen: boolean
+  senderId: UniqueEntityID
+  receiverId: UniqueEntityID
+}
+
+export class Email extends Entity<EmailProps> {
+  get title() {
+    return this.props.title
+  }
+
+  get createdAt() {
+    return this.props.createdAt
+  }
+
+  get content() {
+    return this.props.content
+  }
+
+  get isSeen() {
+    return this.props.isSeen
+  }
+
+  set isSeen(isSeen: boolean) {
+    this.props.isSeen = isSeen
+  }
+
+  get senderId() {
+    return this.props.senderId
+  }
+
+  get receiverId() {
+    return this.props.receiverId
+  }
+
+  static create(
+    props: Optional<EmailProps, 'createdAt' | 'isSeen'>,
+    id?: UniqueEntityID,
+  ) {
+    const email = new Email(
+      {
+        ...props,
+        createdAt: props.createdAt ?? new Date(),
+        isSeen: props.isSeen ?? false,
+      },
+      id,
+    )
+    return email
+  }
+}
+</file>
+
+<file path="src/domain/enterprise/entities/user.ts">
+import { Entity } from '@/core/entities/entity'
+import { Optional } from '@/core/entities/types/optional'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+
+export interface UserProps {
+  name: string
+  email: string
+  password: string
+  profileImage?: string | null
+}
+
+export class User extends Entity<UserProps> {
+  get name() {
+    return this.props.name
+  }
+
+  set name(name: string) {
+    this.props.name = name
+  }
+
+  get email() {
+    return this.props.email
+  }
+
+  get profileImage() {
+    return this.props.profileImage
+  }
+
+  set profileImage(profileImage: string | undefined | null) {
+    this.props.profileImage = profileImage
+  }
+
+  get password() {
+    return this.props.password
+  }
+
+  static create(
+    props: Optional<UserProps, 'profileImage'>,
+    id?: UniqueEntityID,
+  ) {
+    const user = new User(
+      {
+        ...props,
+        profileImage: props.profileImage ?? undefined,
+      },
+      id,
+    )
+
+    return user
+  }
+}
+</file>
+
+<file path="src/infra/auth/auth.module.ts">
+import { Module } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import { JwtModule } from '@nestjs/jwt'
+import { PassportModule } from '@nestjs/passport'
+import { Env } from '../env'
+import { JwtStrategy } from './jwt.strategy'
+import { APP_GUARD } from '@nestjs/core'
+import { JwtAuthGuard } from './jwt-auth.guard'
+
+@Module({
+  imports: [
+    PassportModule,
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      global: true,
+      useFactory(config: ConfigService<Env, true>) {
+        const privateKey = config.get('JWT_PRIVATE_KEY', { infer: true })
+        const publicKey = config.get('JWT_PUBLIC_KEY', { infer: true })
+        return {
+          signOptions: {
+            algorithm: 'RS256',
+            expiresIn: '2h',
+          },
+          privateKey: Buffer.from(privateKey, 'base64'),
+          publicKey: Buffer.from(publicKey, 'base64'),
+        }
+      },
+    }),
+  ],
+  providers: [
+    JwtStrategy,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+  ],
+})
+export class AuthModule {}
+</file>
+
+<file path="src/infra/auth/current-user-decorator.ts">
+import { ExecutionContext, createParamDecorator } from '@nestjs/common'
+import { TokenSchema } from './jwt.strategy'
+
+export const CurrentUser = createParamDecorator(
+  (_: never, context: ExecutionContext) => {
+    const request = context.switchToHttp().getRequest()
+
+    return request.user as TokenSchema
+  },
+)
+</file>
+
+<file path="src/infra/auth/jwt-auth.guard.ts">
+import { ExecutionContext, Injectable } from '@nestjs/common'
+import { Reflector } from '@nestjs/core'
+import { AuthGuard } from '@nestjs/passport'
+import { IS_PUBLIC_KEY } from './public'
+
+@Injectable()
+export class JwtAuthGuard extends AuthGuard('jwt') {
+  constructor(private reflector: Reflector) {
+    super()
+  }
+
+  canActivate(context: ExecutionContext) {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ])
+
+    if (isPublic) {
+      return true
+    }
+
+    return super.canActivate(context)
+  }
+}
+</file>
+
+<file path="src/infra/auth/jwt.strategy.ts">
+import { Env } from '@/infra/env'
+import { Injectable } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import { PassportStrategy } from '@nestjs/passport'
+import { ExtractJwt, Strategy } from 'passport-jwt'
+import z from 'zod'
+
+const tokenSchema = z.object({
+  sub: z.uuid(),
+})
+
+export type TokenSchema = z.infer<typeof tokenSchema>
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+  constructor(config: ConfigService<Env, true>) {
+    const publicKey = config.get('JWT_PUBLIC_KEY', { infer: true })
+
+    super({
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      secretOrKey: Buffer.from(publicKey, 'base64'),
+      algorithms: ['RS256'],
+    })
+  }
+
+  async validate(payload: TokenSchema) {
+    return tokenSchema.parse(payload)
+  }
+}
+</file>
+
+<file path="src/infra/auth/public.ts">
+import { SetMetadata } from '@nestjs/common'
+
+export const IS_PUBLIC_KEY = 'isPublic'
+export const Public = () => SetMetadata(IS_PUBLIC_KEY, true)
+</file>
+
+<file path="src/infra/cryptography/argo2-hasher.ts">
+import { HashComparer } from '@/domain/application/cryptography/hash-comparer'
+import { HashGenerator } from '@/domain/application/cryptography/hash-generator'
+import * as argon2 from 'argon2'
+
+export class Argon2Hasher implements HashGenerator, HashComparer {
+  async hash(plain: string): Promise<string> {
+    return argon2.hash(plain)
+  }
+
+  async compare(plain: string, hash: string): Promise<boolean> {
+    return argon2.verify(hash, plain)
+  }
+}
+</file>
+
+<file path="src/infra/cryptography/cryptography.module.ts">
+import { Encrypter } from '@/domain/application/cryptography/encrypter'
+import { Module } from '@nestjs/common'
+import { JwtEncrypter } from './jwt-encrypter'
+import { HashComparer } from '@/domain/application/cryptography/hash-comparer'
+import { HashGenerator } from '@/domain/application/cryptography/hash-generator'
+import { Argon2Hasher } from './argo2-hasher'
+
+@Module({
+  providers: [
+    {
+      provide: Encrypter,
+      useClass: JwtEncrypter,
+    },
+    {
+      provide: HashComparer,
+      useClass: Argon2Hasher,
+    },
+    {
+      provide: HashGenerator,
+      useClass: Argon2Hasher,
+    },
+  ],
+  exports: [Encrypter, HashComparer, HashGenerator],
+})
+export class CryptographyModule {}
+</file>
+
+<file path="src/infra/cryptography/jwt-encrypter.ts">
+import { Encrypter } from '@/domain/application/cryptography/encrypter'
+import { Injectable } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+
+@Injectable()
+export class JwtEncrypter implements Encrypter {
+  constructor(private jwtService: JwtService) {}
+
+  encrypt(payload: Record<string, unknown>): Promise<string> {
+    return this.jwtService.signAsync(payload)
+  }
+}
+</file>
+
+<file path="src/infra/database/prisma/mappers/prisma-email-mapper.ts">
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { Email } from '@/domain/enterprise/entities/email'
+import { Prisma, Email as PrismaEmail } from '@prisma/client'
+
+export class PrismaEmailMapper {
+  static toDomain(raw: PrismaEmail): Email {
+    return Email.create(
+      {
+        title: raw.title,
+        content: raw.content,
+        isSeen: raw.isSeen,
+        createdAt: raw.data,
+        senderId: new UniqueEntityID(raw.senderId),
+        receiverId: new UniqueEntityID(raw.receiverId),
+      },
+      new UniqueEntityID(raw.id),
+    )
+  }
+
+  static toPrisma(email: Email): Prisma.EmailUncheckedCreateInput {
+    return {
+      id: email.id.toString(),
+      title: email.title,
+      content: email.content,
+      isSeen: email.isSeen,
+      data: email.createdAt,
+      senderId: email.senderId.toString(),
+      receiverId: email.receiverId.toString(),
+    }
+  }
+}
+</file>
+
+<file path="src/infra/database/prisma/mappers/prisma-user-mapper.ts">
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { User } from '@/domain/enterprise/entities/user'
+import { Prisma, User as PrismaUser } from '@prisma/client'
+
+export class PrismaUserMapper {
+  static toDomain(raw: PrismaUser): User {
+    return User.create(
+      {
+        name: raw.name,
+        profileImage: raw.profileImage,
+        email: raw.email,
+        password: raw.password,
+      },
+      new UniqueEntityID(raw.id),
+    )
+  }
+
+  static toPrisma(user: User): Prisma.UserUncheckedCreateInput {
+    return {
+      id: user.id.toString(),
+      name: user.name,
+      profileImage: user.profileImage,
+      email: user.email,
+      password: user.password,
+    }
+  }
+}
+</file>
+
+<file path="src/infra/database/prisma/repositories/prisma-emails-repository.ts">
+import { EmailsRepository } from '@/domain/application/repositories/emails-repository'
+import { Email } from '@/domain/enterprise/entities/email'
+import { Injectable } from '@nestjs/common'
+import { PrismaEmailMapper } from '../mappers/prisma-email-mapper'
+import { PrismaService } from '../prisma.service'
+import { EmailWithSenderReceiverNames } from '@/domain/application/read-models/email-with-sender-receiver-names'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+
+@Injectable()
+export class PrismaEmailsRepository implements EmailsRepository {
+  constructor(private prisma: PrismaService) {}
+
+  async findById(id: string): Promise<Email | null> {
+    const email = await this.prisma.email.findUnique({
+      where: {
+        id,
+      },
+    })
+
+    if (!email) {
+      return null
+    }
+
+    return PrismaEmailMapper.toDomain(email)
+  }
+
+  async findDetailsById(
+    id: string,
+  ): Promise<EmailWithSenderReceiverNames | null> {
+    const email = await this.prisma.email.findUnique({
+      where: { id },
+      include: { sender: true, receiver: true },
+    })
+
+    if (!email) {
+      return null
+    }
+
+    return EmailWithSenderReceiverNames.create({
+      emailId: new UniqueEntityID(email.id),
+      title: email.title,
+      content: email.content,
+      createdAt: email.data,
+      isSeen: email.isSeen,
+      senderId: new UniqueEntityID(email.senderId),
+      senderName: email.sender.name,
+      senderEmail: email.sender.email,
+      receiverId: new UniqueEntityID(email.receiverId),
+      receiverName: email.receiver.name,
+      receiverEmail: email.receiver.email,
+    })
+  }
+
+  async findManyByReceiverId(
+    receiverId: string,
+  ): Promise<EmailWithSenderReceiverNames[]> {
+    const emails = await this.prisma.email.findMany({
+      where: { receiverId },
+      include: { sender: true, receiver: true },
+      orderBy: { data: 'desc' },
+    })
+
+    return emails.map((email) =>
+      EmailWithSenderReceiverNames.create({
+        emailId: new UniqueEntityID(email.id),
+        title: email.title,
+        content: email.content,
+        createdAt: email.data,
+        isSeen: email.isSeen,
+        senderId: new UniqueEntityID(email.senderId),
+        senderName: email.sender.name,
+        senderEmail: email.sender.email,
+        receiverId: new UniqueEntityID(email.receiverId),
+        receiverName: email.receiver.name,
+        receiverEmail: email.receiver.email,
+      }),
+    )
+  }
+
+  async findManyBySenderId(
+    senderId: string,
+  ): Promise<EmailWithSenderReceiverNames[]> {
+    const emails = await this.prisma.email.findMany({
+      where: { senderId },
+      include: { sender: true, receiver: true },
+      orderBy: { data: 'desc' },
+    })
+
+    return emails.map((email) =>
+      EmailWithSenderReceiverNames.create({
+        emailId: new UniqueEntityID(email.id),
+        title: email.title,
+        content: email.content,
+        createdAt: email.data,
+        isSeen: email.isSeen,
+        senderId: new UniqueEntityID(email.senderId),
+        senderName: email.sender.name,
+        senderEmail: email.sender.email,
+        receiverId: new UniqueEntityID(email.receiverId),
+        receiverName: email.receiver.name,
+        receiverEmail: email.receiver.email,
+      }),
+    )
+  }
+
+  async create(email: Email): Promise<void> {
+    const data = PrismaEmailMapper.toPrisma(email)
+
+    await this.prisma.email.create({
+      data,
+    })
+  }
+
+  async save(email: Email): Promise<void> {
+    const data = PrismaEmailMapper.toPrisma(email)
+
+    await this.prisma.email.update({
+      where: {
+        id: email.id.toString(),
+      },
+      data,
+    })
+  }
+
+  async delete(email: Email): Promise<void> {
+    const data = PrismaEmailMapper.toPrisma(email)
+
+    await this.prisma.email.delete({
+      where: {
+        id: data.id,
+      },
+    })
+  }
+}
+</file>
+
+<file path="src/infra/database/prisma/repositories/prisma-users-repository.ts">
+import { UsersRepository } from '@/domain/application/repositories/users-repository'
+import { User } from '@/domain/enterprise/entities/user'
+import { Injectable } from '@nestjs/common'
+import { PrismaService } from '../prisma.service'
+import { PrismaUserMapper } from '../mappers/prisma-user-mapper'
+
+@Injectable()
+export class PrismaUsersRepository implements UsersRepository {
+  constructor(private prisma: PrismaService) {}
+
+  async findById(id: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id,
+      },
+    })
+
+    if (!user) {
+      return null
+    }
+
+    return PrismaUserMapper.toDomain(user)
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email,
+      },
+    })
+
+    if (!user) {
+      return null
+    }
+
+    return PrismaUserMapper.toDomain(user)
+  }
+
+  async save(user: User): Promise<void> {
+    const data = PrismaUserMapper.toPrisma(user)
+
+    await this.prisma.user.update({
+      where: {
+        id: user.id.toString(),
+      },
+      data,
+    })
+  }
+
+  async create(user: User): Promise<void> {
+    const data = PrismaUserMapper.toPrisma(user)
+
+    await this.prisma.user.create({
+      data,
+    })
+  }
+}
+</file>
+
+<file path="src/infra/database/prisma/prisma.service.ts">
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
+import { PrismaClient } from '@prisma/client'
+import { Pool } from 'pg'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { ConfigService } from '@nestjs/config'
+import { Env } from '@/infra/env'
+
+@Injectable()
+export class PrismaService
+  extends PrismaClient
+  implements OnModuleInit, OnModuleDestroy
+{
+  constructor(configService: ConfigService<Env, true>) {
+    const databaseurl = configService.get('DATABASE_URL', { infer: true })
+
+    const url = new URL(databaseurl)
+    const schema = url.searchParams.get('schema') || 'public'
+
+    const pool = new Pool({ connectionString: databaseurl })
+    const adapter = new PrismaPg(pool, { schema })
+
+    super({
+      adapter,
+      log: ['warn', 'error'],
+    })
+  }
+  onModuleInit() {
+    return this.$connect()
+  }
+  onModuleDestroy() {
+    return this.$disconnect()
+  }
+}
+</file>
+
+<file path="src/infra/database/database.module.ts">
+import { Module } from '@nestjs/common'
+import { PrismaService } from './prisma/prisma.service'
+import { PrismaUsersRepository } from './prisma/repositories/prisma-users-repository'
+import { PrismaEmailsRepository } from './prisma/repositories/prisma-emails-repository'
+import { UsersRepository } from '@/domain/application/repositories/users-repository'
+import { EmailsRepository } from '@/domain/application/repositories/emails-repository'
+
+@Module({
+  providers: [
+    PrismaService,
+    {
+      provide: UsersRepository,
+      useClass: PrismaUsersRepository,
+    },
+    {
+      provide: EmailsRepository,
+      useClass: PrismaEmailsRepository,
+    },
+  ],
+  exports: [PrismaService, UsersRepository, EmailsRepository],
+})
+export class DataBaseModule {}
+</file>
+
+<file path="src/infra/http/controllers/authenticate.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { INestApplication } from '@nestjs/common'
+import { Test } from '@nestjs/testing'
+import { hash } from 'argon2'
+import { UserFactory } from 'test/factories/make-user'
+import request from 'supertest'
+
+describe('Authenticate (E2E', () => {
+  let app: INestApplication
+  let userFactory: UserFactory
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule, DataBaseModule],
+      providers: [UserFactory],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    userFactory = moduleRef.get(UserFactory)
+
+    await app.init()
+  })
+
+  test('[POST] /login', async () => {
+    await userFactory.makePrismaUser({
+      email: 'fernandopessoa@exemple.com',
+      password: await hash('123456'),
+    })
+
+    const response = await request(app.getHttpServer()).post('/login').send({
+      email: 'fernandopessoa@exemple.com',
+      password: '123456',
+    })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      access_token: expect.any(String),
+    })
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/authenticate.controller.ts">
+import { Public } from '@/infra/auth/public'
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  UnauthorizedException,
+  UsePipes,
+} from '@nestjs/common'
+import z from 'zod'
+import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
+import { AuthenticateUserUseCase } from '@/domain/application/use-cases/authenticate-user'
+import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
+
+const authenticateBodySchema = z.object({
+  email: z.email(),
+  password: z.string(),
+})
+
+type AuthenticateBodySchema = z.infer<typeof authenticateBodySchema>
+
+@Controller('/login')
+@Public()
+export class AuthenticateController {
+  constructor(private authenticateUser: AuthenticateUserUseCase) {}
+
+  @Post()
+  @HttpCode(200)
+  @UsePipes(new ZodValidationPipe(authenticateBodySchema))
+  async handle(@Body() body: AuthenticateBodySchema) {
+    const { email, password } = body
+
+    const result = await this.authenticateUser.execute({
+      email,
+      password,
+    })
+
+    if (result.isLeft()) {
+      const error = result.value
+
+      if (error instanceof WrongCredentialsError) {
+        throw new UnauthorizedException(error.message)
+      }
+
+      throw new BadRequestException(error)
+    }
+
+    const { accessToken } = result.value
+
+    return {
+      access_token: accessToken,
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/controllers/create-account.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { INestApplication } from '@nestjs/common'
+import { Test } from '@nestjs/testing'
+import request from 'supertest'
+
+describe('Create Account (E2E)', () => {
+  let app: INestApplication
+  let prisma: PrismaService
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    prisma = moduleRef.get(PrismaService)
+
+    await app.init()
+  })
+
+  test('[POST] /user', async () => {
+    const response = await request(app.getHttpServer()).post('/user').send({
+      name: 'Fernando Pessoa',
+      email: 'fernandopessoa@exemple.com',
+      password: '123456',
+    })
+
+    expect(response.statusCode).toBe(201)
+
+    const userOnDataBase = await prisma.user.findUnique({
+      where: {
+        email: 'fernandopessoa@exemple.com',
+      },
+    })
+
+    expect(userOnDataBase).toBeTruthy()
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/create-account.controller.ts">
+import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe'
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  Post,
+  UsePipes,
+} from '@nestjs/common'
+import z from 'zod'
+import { RegisterUserUseCase } from '@/domain/application/use-cases/register-user'
+import { UserAlreadyExistsError } from '@/domain/application/use-cases/errors/user-already-exists-error'
+import { Public } from '@/infra/auth/public'
+
+export const createAccountSchema = z.object({
+  name: z.string().nonempty(),
+  profileImage: z.string().optional(),
+  email: z.email(),
+  password: z.string().min(6),
+})
+
+type CreateAccountBodySchema = z.infer<typeof createAccountSchema>
+
+@Controller('/user')
+@Public()
+export class CreateAccountController {
+  constructor(private createUser: RegisterUserUseCase) {}
+
+  @Post()
+  @UsePipes(new ZodValidationPipe(createAccountSchema))
+  async handle(@Body() body: CreateAccountBodySchema) {
+    const { name, profileImage, email, password } = body
+    const result = await this.createUser.execute({
+      name,
+      email,
+      profileImage: profileImage,
+      password,
+    })
+
+    if (result.isLeft()) {
+      const error = result.value
+
+      if (error instanceof UserAlreadyExistsError) {
+        throw new ConflictException(error.message)
+      }
+
+      throw new BadRequestException(error)
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/controllers/delete-email.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
+import request from 'supertest'
+import { EmailFactory } from 'test/factories/make-email'
+import { UserFactory } from 'test/factories/make-user'
+
+describe('Delete Email (E2E)', () => {
+  let app: INestApplication
+  let prisma: PrismaService
+  let userFactory: UserFactory
+  let emailFactory: EmailFactory
+  let jwt: JwtService
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule, DataBaseModule],
+      providers: [UserFactory, EmailFactory],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    prisma = moduleRef.get(PrismaService)
+    userFactory = moduleRef.get(UserFactory)
+    emailFactory = moduleRef.get(EmailFactory)
+    jwt = moduleRef.get(JwtService)
+
+    await app.init()
+  })
+
+  test('[DELETE] /email/:id', async () => {
+    const user = await userFactory.makePrismaUser()
+
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+
+    const email = await emailFactory.makePrismaEmail({
+      senderId: user.id,
+      receiverId: user.id,
+    })
+
+    const emailId = email.id.toString()
+
+    const response = await request(app.getHttpServer())
+      .delete(`/email/${emailId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(response.statusCode).toBe(200)
+
+    const emailOnDatabase = await prisma.email.findUnique({
+      where: {
+        id: emailId,
+      },
+    })
+
+    expect(emailOnDatabase).toBeNull()
+  })
+
+  test('[DELETE] /email/:id returns 403 for an email already seen', async () => {
+    const sender = await userFactory.makePrismaUser()
+    const receiver = await userFactory.makePrismaUser()
+    const accessToken = jwt.sign({ sub: sender.id.toString() })
+
+    const email = await emailFactory.makePrismaEmail({
+      senderId: sender.id,
+      receiverId: receiver.id,
+      isSeen: true,
+    })
+
+    const response = await request(app.getHttpServer())
+      .delete(`/email/${email.id.toString()}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(response.statusCode).toBe(403)
+
+    const emailOnDatabase = await prisma.email.findUnique({
+      where: { id: email.id.toString() },
+    })
+
+    expect(emailOnDatabase).toBeTruthy()
+  })
+
+  test('[DELETE] /email/:id returns 403 for another sender', async () => {
+    const sender = await userFactory.makePrismaUser()
+    const receiver = await userFactory.makePrismaUser()
+    const anotherUser = await userFactory.makePrismaUser()
+    const accessToken = jwt.sign({ sub: anotherUser.id.toString() })
+
+    const email = await emailFactory.makePrismaEmail({
+      senderId: sender.id,
+      receiverId: receiver.id,
+    })
+
+    const response = await request(app.getHttpServer())
+      .delete(`/email/${email.id.toString()}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(response.statusCode).toBe(403)
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/delete-email.controller.ts">
+import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
+import { DeleteEmailUseCase } from '@/domain/application/use-cases/delete-email'
+import { ResourceNotFoundError } from '@/domain/application/use-cases/errors/resource-not-found-error'
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import {
+  BadRequestException,
+  Controller,
+  Delete,
+  ForbiddenException,
+  HttpCode,
+  NotFoundException,
+  Param,
+} from '@nestjs/common'
+
+@Controller('/email/:id')
+export class DeleteEmailController {
+  constructor(private deleteEmail: DeleteEmailUseCase) {}
+
+  @Delete()
+  @HttpCode(200)
+  async handle(@CurrentUser() user: TokenSchema, @Param('id') emailId: string) {
+    const userId = user.sub
+
+    const result = await this.deleteEmail.execute({
+      senderId: userId,
+      emailId,
+    })
+
+    if (result.isLeft()) {
+      const error = result.value
+
+      if (error instanceof ResourceNotFoundError) {
+        throw new NotFoundException(error.message)
+      }
+
+      if (error instanceof NotAllowedError) {
+        throw new ForbiddenException(error.message)
+      }
+
+      throw new BadRequestException(error)
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/controllers/fetch-email-by-id.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { EmailFactory } from 'test/factories/make-email'
+import { UserFactory } from 'test/factories/make-user'
+import request from 'supertest'
+import { Test } from '@nestjs/testing'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+
+describe('Get email by id (E2E)', () => {
+  let app: INestApplication
+  let prisma: PrismaService
+  let userFactory: UserFactory
+  let emailFactory: EmailFactory
+  let jwt: JwtService
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule, DataBaseModule],
+      providers: [UserFactory, EmailFactory],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    prisma = moduleRef.get(PrismaService)
+    userFactory = moduleRef.get(UserFactory)
+    emailFactory = moduleRef.get(EmailFactory)
+    jwt = moduleRef.get(JwtService)
+
+    await app.init()
+  })
+
+  test('[GET] /email/:id', async () => {
+    const sender = await userFactory.makePrismaUser({
+      email: 'fernandopessoa@exemple.com',
+    })
+
+    const receiver = await userFactory.makePrismaUser({
+      email: 'carlosdrummond@exemple.com',
+    })
+
+    const accessTokenSender = jwt.sign({ sub: sender.id.toString() })
+    const accessTokenReceiver = jwt.sign({ sub: receiver.id.toString() })
+
+    const email = await emailFactory.makePrismaEmail({
+      senderId: sender.id,
+      receiverId: receiver.id,
+      title: 'Email 01',
+    })
+
+    const responseSender = await request(app.getHttpServer())
+      .get(`/email/${email.id.toString()}`)
+      .set('Authorization', `Bearer ${accessTokenSender}`)
+      .send()
+
+    expect(responseSender.statusCode).toBe(200)
+
+    const emailBeforeReceiverRequest = await prisma.email.findUnique({
+      where: { id: email.id.toString() },
+    })
+    expect(emailBeforeReceiverRequest?.isSeen).toBe(false)
+
+    expect(responseSender.body).toEqual(
+      expect.objectContaining({
+        title: 'Email 01',
+        enviado_para: receiver.email,
+      }),
+    )
+
+    const responseReceiver = await request(app.getHttpServer())
+      .get(`/email/${email.id.toString()}`)
+      .set('Authorization', `Bearer ${accessTokenReceiver}`)
+      .send()
+
+    expect(responseReceiver.statusCode).toBe(200)
+
+    const emailAfterReceiverRequest = await prisma.email.findUnique({
+      where: { id: email.id.toString() },
+    })
+    expect(emailAfterReceiverRequest?.isSeen).toBe(true)
+
+    expect(responseReceiver.body).toEqual(
+      expect.objectContaining({
+        title: 'Email 01',
+        enviado_por: sender.email,
+      }),
+    )
+  })
+
+  test('[GET] /email/:id returns 403 for an unrelated user', async () => {
+    const sender = await userFactory.makePrismaUser()
+    const receiver = await userFactory.makePrismaUser()
+    const anotherUser = await userFactory.makePrismaUser()
+    const accessToken = jwt.sign({ sub: anotherUser.id.toString() })
+
+    const email = await emailFactory.makePrismaEmail({
+      senderId: sender.id,
+      receiverId: receiver.id,
+    })
+
+    const response = await request(app.getHttpServer())
+      .get(`/email/${email.id.toString()}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(response.statusCode).toBe(403)
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/fetch-email-by-id.controller.ts">
+import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
+import { ResourceNotFoundError } from '@/domain/application/use-cases/errors/resource-not-found-error'
+import { FetchEmailByIdUseCase } from '@/domain/application/use-cases/fetch-email-by-id'
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import {
+  BadRequestException,
+  Controller,
+  ForbiddenException,
+  Get,
+  NotFoundException,
+  Param,
+} from '@nestjs/common'
+import { FetchEmailDetailsByIdUseCase } from '@/domain/application/use-cases/fetch-email-details-by-id'
+import { FetchEmailDetailsPresenterForSender } from '../presenters/fetch-email-by-id-for-sender'
+import { FetchEmailDetailsPresenterForReceiver } from '../presenters/fetch-email-by-id-for-receiver'
+
+@Controller('/email/:id')
+export class FetchEmailByIdController {
+  constructor(
+    private fetchEmailById: FetchEmailByIdUseCase,
+    private fetchEmailDetailsById: FetchEmailDetailsByIdUseCase,
+  ) {}
+
+  @Get()
+  async handle(@CurrentUser() user: TokenSchema, @Param('id') emailId: string) {
+    const userId = user.sub
+
+    const result = await this.fetchEmailById.execute({
+      userId,
+      emailId,
+    })
+
+    if (result.isLeft()) {
+      const error = result.value
+      if (error instanceof ResourceNotFoundError) {
+        throw new NotFoundException()
+      }
+
+      if (error instanceof NotAllowedError) {
+        throw new ForbiddenException()
+      }
+
+      throw new BadRequestException()
+    }
+
+    const emailForPresenter = await this.fetchEmailDetailsById.execute({
+      userId,
+      emailId,
+    })
+
+    if (emailForPresenter.isLeft()) {
+      const error = emailForPresenter.value
+      if (error instanceof ResourceNotFoundError) {
+        throw new NotFoundException()
+      }
+
+      if (error instanceof NotAllowedError) {
+        throw new ForbiddenException()
+      }
+
+      throw new BadRequestException()
+    }
+
+    const email = emailForPresenter.value.email
+
+    if (result.value.email.senderId.toString() === userId) {
+      return FetchEmailDetailsPresenterForSender.toHTTP(email)
+    }
+
+    return FetchEmailDetailsPresenterForReceiver.toHTTP(email)
+  }
+}
+</file>
+
+<file path="src/infra/http/controllers/fetch-recent-received-emails.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
+import request from 'supertest'
+import { EmailFactory } from 'test/factories/make-email'
+import { UserFactory } from 'test/factories/make-user'
+
+describe('Fetch recent received emails (E2E)', () => {
+  let app: INestApplication
+  let userFactory: UserFactory
+  let emailFactory: EmailFactory
+  let jwt: JwtService
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule, DataBaseModule],
+      providers: [UserFactory, EmailFactory],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    userFactory = moduleRef.get(UserFactory)
+    emailFactory = moduleRef.get(EmailFactory)
+    jwt = moduleRef.get(JwtService)
+
+    await app.init()
+  })
+
+  test('[GET] /my-emails', async () => {
+    const sender = await userFactory.makePrismaUser({
+      name: 'Fernando Pessoa',
+    })
+    const receiver = await userFactory.makePrismaUser()
+
+    const accessToken = jwt.sign({ sub: receiver.id.toString() })
+
+    await Promise.all([
+      emailFactory.makePrismaEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        title: 'Question 01',
+      }),
+      emailFactory.makePrismaEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        title: 'Question 02',
+      }),
+      emailFactory.makePrismaEmail({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        title: 'Question 03',
+      }),
+    ])
+
+    const response = await request(app.getHttpServer())
+      .get('/my-emails')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send()
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: 'Question 01',
+          enviado_por: 'Fernando Pessoa',
+        }),
+        expect.objectContaining({
+          title: 'Question 02',
+          enviado_por: 'Fernando Pessoa',
+        }),
+        expect.objectContaining({
+          title: 'Question 03',
+          enviado_por: 'Fernando Pessoa',
+        }),
+      ]),
+    )
+  })
+
+  test('[GET] /my-emails returns 401 without authentication', async () => {
+    const response = await request(app.getHttpServer()).get('/my-emails')
+
+    expect(response.statusCode).toBe(401)
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/fetch-recent-received-emails.controller.ts">
+import { FetchRecentReceivedEmailsUseCase } from '@/domain/application/use-cases/fetch-recent-received-emails'
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import { Controller, Get, HttpCode } from '@nestjs/common'
+import { EmailDetailsPresenterForReceiver } from '../presenters/email-presenter-for-receiver'
+
+@Controller('/my-emails')
+export class FetchRecentReceivedEmailsController {
+  constructor(
+    private fetchRecentReceivedEmails: FetchRecentReceivedEmailsUseCase,
+  ) {}
+
+  @Get()
+  @HttpCode(200)
+  async handle(@CurrentUser() user: TokenSchema) {
+    const userId = user.sub
+
+    const result = await this.fetchRecentReceivedEmails.execute({
+      receiverId: userId,
+    })
+
+    if (!result.value) {
+      return null
+    }
+
+    const emails = result.value.emails
+    //const emailsPresenter = emails.map(this.emailDetailsPresenter.toHTTP)
+
+    return emails.map((email) => EmailDetailsPresenterForReceiver.toHTTP(email))
+  }
+}
+</file>
+
+<file path="src/infra/http/controllers/send-email.controller.e2e-spec.ts">
+import { AppModule } from '@/infra/app.module'
+import { DataBaseModule } from '@/infra/database/database.module'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
+import { Test } from '@nestjs/testing'
+import request from 'supertest'
+import { UserFactory } from 'test/factories/make-user'
+
+describe('Send Email (E2E)', () => {
+  let app: INestApplication
+  let prisma: PrismaService
+  let userFactory: UserFactory
+  let jwt: JwtService
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule, DataBaseModule],
+      providers: [UserFactory],
+    }).compile()
+
+    app = moduleRef.createNestApplication()
+
+    prisma = moduleRef.get(PrismaService)
+    userFactory = moduleRef.get(UserFactory)
+    jwt = moduleRef.get(JwtService)
+
+    await app.init()
+  })
+
+  test('[POST] /email', async () => {
+    const user = await userFactory.makePrismaUser({
+      email: 'carlosdrummond@exemple.com',
+    })
+
+    await userFactory.makePrismaUser({
+      email: 'claricelispector@exemple.com',
+    })
+
+    const access_token = jwt.sign({ sub: user.id.toString() })
+
+    const response = await request(app.getHttpServer())
+      .post('/email')
+      .set('Authorization', `Bearer ${access_token}`)
+      .send({
+        title: 'Carta',
+        content: 'Ler ou reler voce eh sempre uma operacao feliz',
+        emailDeDestinatario: 'claricelispector@exemple.com',
+      })
+
+    expect(response.statusCode).toBe(201)
+
+    const emailOnDataBase = await prisma.email.findFirst({
+      where: {
+        title: 'Carta',
+      },
+    })
+
+    expect(emailOnDataBase?.senderId).toBe(user.id.toString())
+  })
+
+  test('[POST] /email returns 400 for an invalid body', async () => {
+    const user = await userFactory.makePrismaUser()
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+
+    const response = await request(app.getHttpServer())
+      .post('/email')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        title: '',
+        content: 'Invalid request',
+        emailDeDestinatario: 'not-an-email',
+      })
+
+    expect(response.statusCode).toBe(400)
+  })
+})
+</file>
+
+<file path="src/infra/http/controllers/send-email.controller.ts">
+import z from 'zod'
+import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  NotFoundException,
+  Post,
+} from '@nestjs/common'
+import { SendEmailUseCase } from '@/domain/application/use-cases/send-email'
+import { CurrentUser } from '@/infra/auth/current-user-decorator'
+import type { TokenSchema } from '@/infra/auth/jwt.strategy'
+import { ResourceNotFoundError } from '@/domain/application/use-cases/errors/resource-not-found-error'
+
+const sendEmailBodySchema = z.object({
+  title: z.string().nonempty(),
+  emailDeDestinatario: z.email(),
+  content: z.string(),
+})
+
+type SendEmailBodySchema = z.infer<typeof sendEmailBodySchema>
+
+@Controller('/email')
+export class SendEmailController {
+  constructor(private sendEmail: SendEmailUseCase) {}
+
+  @Post()
+  @HttpCode(201)
+  async handle(
+    @Body(new ZodValidationPipe(sendEmailBodySchema)) body: SendEmailBodySchema,
+    @CurrentUser() user: TokenSchema,
+  ) {
+    const { title, emailDeDestinatario, content } = body
+    const senderId = user.sub
+
+    const result = await this.sendEmail.execute({
+      title,
+      content,
+      senderId,
+      receiverEmail: emailDeDestinatario,
+    })
+
+    if (result.isLeft()) {
+      const error = result.value
+
+      if (error instanceof ResourceNotFoundError) {
+        throw new NotFoundException(error.message)
+      }
+
+      throw new BadRequestException(error)
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/pipes/zod-validation-pipe.ts">
+import { PipeTransform, BadRequestException } from '@nestjs/common'
+import { ZodError, ZodSchema } from 'zod'
+import { fromZodError } from 'zod-validation-error'
+
+export class ZodValidationPipe implements PipeTransform {
+  constructor(private schema: ZodSchema) {}
+
+  transform(value: unknown) {
+    try {
+      const parsedValue = this.schema.parse(value)
+      return parsedValue
+    } catch (error) {
+      if (error instanceof ZodError) {
+        throw new BadRequestException({
+          message: 'validation failed',
+          statusCode: 400,
+          errors: fromZodError(error),
+        })
+      }
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/presenters/email-presenter-for-receiver.ts">
+import { EmailWithSenderReceiverNames } from '@/domain/application/read-models/email-with-sender-receiver-names'
+
+export class EmailDetailsPresenterForReceiver {
+  static toHTTP(email: EmailWithSenderReceiverNames) {
+    return {
+      title: email.title,
+      enviado_por: email.senderName,
+      jaVisto: email.isSeen,
+      email_id: email.emailId.toString(),
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/presenters/email-presenter-for-sender.ts">
+import { EmailWithSenderReceiverNames } from '@/domain/application/read-models/email-with-sender-receiver-names'
+
+export class EmailDetailsPresenterForSender {
+  static toHTTP(email: EmailWithSenderReceiverNames) {
+    return {
+      title: email.title,
+      enviado_para: email.receiverName,
+      jaVisto: email.isSeen,
+      email_id: email.emailId.toString(),
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/presenters/fetch-email-by-id-for-receiver.ts">
+import { EmailWithSenderReceiverNames } from '@/domain/application/read-models/email-with-sender-receiver-names'
+
+export class FetchEmailDetailsPresenterForReceiver {
+  static toHTTP(email: EmailWithSenderReceiverNames) {
+    return {
+      title: email.title,
+      content: email.content,
+      enviado_por: email.senderEmail,
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/presenters/fetch-email-by-id-for-sender.ts">
+import { EmailWithSenderReceiverNames } from '@/domain/application/read-models/email-with-sender-receiver-names'
+
+export class FetchEmailDetailsPresenterForSender {
+  static toHTTP(email: EmailWithSenderReceiverNames) {
+    return {
+      title: email.title,
+      content: email.content,
+      enviado_para: email.receiverEmail,
+    }
+  }
+}
+</file>
+
+<file path="src/infra/http/http.module.ts">
+import { Module } from '@nestjs/common'
+import { CreateAccountController } from './controllers/create-account.controller'
+import { DataBaseModule } from '../database/database.module'
+import { RegisterUserUseCase } from '@/domain/application/use-cases/register-user'
+import { CryptographyModule } from '../cryptography/cryptography.module'
+import { AuthenticateController } from './controllers/authenticate.controller'
+import { AuthenticateUserUseCase } from '@/domain/application/use-cases/authenticate-user'
+import { EditProfileImageController } from './controllers/edit-profile-image.controller'
+import { UpdateProfileImageUseCase } from '@/domain/application/use-cases/update-profile-image'
+import { EditUserNameController } from './controllers/edit-user-name.controller'
+import { UpdateUserNameUseCase } from '@/domain/application/use-cases/update-user-name'
+import { SendEmailController } from './controllers/send-email.controller'
+import { SendEmailUseCase } from '@/domain/application/use-cases/send-email'
+import { DeleteEmailController } from './controllers/delete-email.controller'
+import { DeleteEmailUseCase } from '@/domain/application/use-cases/delete-email'
+import { FetchRecentReceivedEmailsController } from './controllers/fetch-recent-received-emails.controller'
+import { FetchRecentReceivedEmailsUseCase } from '@/domain/application/use-cases/fetch-recent-received-emails'
+import { FetchRecentSentEmailsController } from './controllers/fetch-recent-sent-emails.controller'
+import { FetchRecentSentEmailsUseCase } from '@/domain/application/use-cases/fetch-recent-sent-emails'
+import { FetchEmailByIdController } from './controllers/fetch-email-by-id.controller'
+import { FetchEmailByIdUseCase } from '@/domain/application/use-cases/fetch-email-by-id'
+import { FetchEmailDetailsByIdUseCase } from '@/domain/application/use-cases/fetch-email-details-by-id'
+
+@Module({
+  imports: [DataBaseModule, CryptographyModule],
+  controllers: [
+    CreateAccountController,
+    AuthenticateController,
+    EditProfileImageController,
+    EditUserNameController,
+    SendEmailController,
+    DeleteEmailController,
+    FetchRecentReceivedEmailsController,
+    FetchRecentSentEmailsController,
+    FetchEmailByIdController,
+  ],
+  providers: [
+    RegisterUserUseCase,
+    AuthenticateUserUseCase,
+    UpdateProfileImageUseCase,
+    UpdateUserNameUseCase,
+    SendEmailUseCase,
+    DeleteEmailUseCase,
+    FetchRecentReceivedEmailsUseCase,
+    FetchRecentSentEmailsUseCase,
+    FetchEmailByIdUseCase,
+    FetchEmailDetailsByIdUseCase,
+  ],
+})
+export class HTTPModule {}
+</file>
+
+<file path="src/infra/app.module.ts">
+import { Module } from '@nestjs/common'
+import { HTTPModule } from './http/http.module'
+import { ConfigModule } from '@nestjs/config'
+import { envSchema } from './env'
+import { AuthModule } from './auth/auth.module'
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      validate: (env) => envSchema.parse(env),
+      isGlobal: true,
+    }),
+    HTTPModule,
+    AuthModule,
+  ],
+})
+export class AppModule {}
+</file>
+
+<file path="src/infra/env.ts">
+import { z } from 'zod'
+
+export const envSchema = z.object({
+  DATABASE_URL: z.url(),
+  JWT_PRIVATE_KEY: z.string(),
+  JWT_PUBLIC_KEY: z.string(),
+  PORT: z.coerce.number().optional().default(3333),
+})
+
+export type Env = z.infer<typeof envSchema>
+</file>
+
+<file path="src/infra/main.ts">
+import { NestFactory } from '@nestjs/core'
+import { AppModule } from './app.module'
+import { ConfigService } from '@nestjs/config'
+import { Env } from './env'
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule)
+
+  const configService: ConfigService<Env, true> = app.get(ConfigService)
+  const port = configService.get('PORT', { infer: true })
+
+  await app.listen(port)
+}
+bootstrap()
+</file>
+
+<file path="test/cryptography/fake-encrypter.ts">
+import { Encrypter } from '@/domain/application/cryptography/encrypter'
+
+export class FakeEncrypter implements Encrypter {
+  async encrypt(payload: Record<string, unknown>): Promise<string> {
+    return JSON.stringify(payload)
+  }
+}
+</file>
+
+<file path="test/cryptography/fake-hasher.ts">
+import { HashComparer } from '@/domain/application/cryptography/hash-comparer'
+import { HashGenerator } from '@/domain/application/cryptography/hash-generator'
+
+export class FakeHasher implements HashGenerator, HashComparer {
+  async hash(plain: string): Promise<string> {
+    return plain.concat('-hashed')
+  }
+
+  async compare(plain: string, hash: string): Promise<boolean> {
+    return plain.concat('-hashed') === hash
+  }
+}
+</file>
+
+<file path="test/factories/make-email.ts">
+import { faker } from '@faker-js/faker'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { Email, EmailProps } from '@/domain/enterprise/entities/email'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { PrismaEmailMapper } from '@/infra/database/prisma/mappers/prisma-email-mapper'
+import { Injectable } from '@nestjs/common'
+
+export function makeEmail(
+  override: Partial<EmailProps> = {},
+  id?: UniqueEntityID,
+) {
+  const email = Email.create(
+    {
+      title: faker.lorem.sentence(),
+      content: faker.lorem.text(),
+      receiverId: new UniqueEntityID(),
+      senderId: new UniqueEntityID(),
+      ...override,
+    },
+    id,
+  )
+
+  return email
+}
+
+@Injectable()
+export class EmailFactory {
+  constructor(private prisma: PrismaService) {}
+
+  async makePrismaEmail(data: Partial<EmailProps> = {}): Promise<Email> {
+    const email = makeEmail(data)
+
+    await this.prisma.email.create({
+      data: PrismaEmailMapper.toPrisma(email),
+    })
+
+    return email
+  }
+}
+</file>
+
+<file path="test/factories/make-user.ts">
+import { faker } from '@faker-js/faker'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { User, UserProps } from '@/domain/enterprise/entities/user'
+import { Injectable } from '@nestjs/common'
+import { PrismaService } from '@/infra/database/prisma/prisma.service'
+import { PrismaUserMapper } from '@/infra/database/prisma/mappers/prisma-user-mapper'
+
+export function makeUser(
+  override: Partial<UserProps> = {},
+  id?: UniqueEntityID,
+) {
+  const user = User.create(
+    {
+      name: faker.person.fullName(),
+      email: faker.internet.email(),
+      password: faker.internet.password(),
+      ...override,
+    },
+    id,
+  )
+
+  return user
+}
+
+@Injectable()
+export class UserFactory {
+  constructor(private prisma: PrismaService) {}
+
+  async makePrismaUser(data: Partial<UserProps> = {}): Promise<User> {
+    const user = makeUser(data)
+
+    await this.prisma.user.create({
+      data: PrismaUserMapper.toPrisma(user),
+    })
+
+    return user
+  }
+}
+</file>
+
+<file path="test/repositories/in-memory-emails-repository.ts">
+import { EmailsRepository } from '@/domain/application/repositories/emails-repository'
+import { Email } from '@/domain/enterprise/entities/email'
+import { EmailWithSenderReceiverNames } from '@/domain/application/read-models/email-with-sender-receiver-names'
+import { InMemoryUsersRepository } from './in-memory-users-repository'
+
+export class InMemoryEmailsRepository implements EmailsRepository {
+  public items: Email[] = []
+
+  constructor(private usersRepository: InMemoryUsersRepository) {}
+
+  async findById(id: string): Promise<Email | null> {
+    const email = this.items.find((item) => item.id.toString() === id)
+
+    if (!email) {
+      return null
+    }
+
+    return email
+  }
+
+  async findDetailsById(
+    id: string,
+  ): Promise<EmailWithSenderReceiverNames | null> {
+    const email = this.items.find((item) => item.id.toString() === id)
+
+    if (!email) {
+      return null
+    }
+
+    const sender = this.usersRepository.items.find((user) =>
+      user.id.equals(email.senderId),
+    )
+    const receiver = this.usersRepository.items.find((user) =>
+      user.id.equals(email.receiverId),
+    )
+
+    if (!sender || !receiver) {
+      throw new Error('User not found in memory repository during mapping.')
+    }
+
+    return EmailWithSenderReceiverNames.create({
+      emailId: email.id,
+      title: email.title,
+      content: email.content,
+      createdAt: email.createdAt,
+      isSeen: email.isSeen,
+      senderId: email.senderId,
+      senderName: sender.name,
+      senderEmail: sender.email,
+      receiverId: email.receiverId,
+      receiverName: receiver.name,
+      receiverEmail: receiver.email,
+    })
+  }
+
+  async findManyByReceiverId(
+    receiverId: string,
+  ): Promise<EmailWithSenderReceiverNames[]> {
+    const emails = this.items
+      .filter((item) => item.receiverId.toString() === receiverId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+
+    return this.mapEmailsToDetails(emails)
+  }
+
+  async findManyBySenderId(
+    senderId: string,
+  ): Promise<EmailWithSenderReceiverNames[]> {
+    const emails = this.items
+      .filter((item) => item.senderId.toString() === senderId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+
+    return this.mapEmailsToDetails(emails)
+  }
+
+  async create(email: Email): Promise<void> {
+    this.items.push(email)
+  }
+
+  async save(email: Email): Promise<void> {
+    const itemIndex = this.items.findIndex((item) => item.id.equals(email.id))
+
+    if (itemIndex >= 0) {
+      this.items[itemIndex] = email
+    }
+  }
+
+  async delete(email: Email): Promise<void> {
+    const itemIndex = this.items.findIndex((item) => item.id === email.id)
+
+    this.items.splice(itemIndex, 1)
+  }
+
+  private mapEmailsToDetails(emails: Email[]): EmailWithSenderReceiverNames[] {
+    return emails.map((email) => {
+      const sender = this.usersRepository.items.find((user) =>
+        user.id.equals(email.senderId),
+      )
+      const receiver = this.usersRepository.items.find((user) =>
+        user.id.equals(email.receiverId),
+      )
+
+      if (!sender || !receiver) {
+        throw new Error('User not found in memory repository during mapping.')
+      }
+
+      return EmailWithSenderReceiverNames.create({
+        emailId: email.id,
+        title: email.title,
+        content: email.content,
+        createdAt: email.createdAt,
+        isSeen: email.isSeen,
+        senderId: email.senderId,
+        senderName: sender.name,
+        senderEmail: sender.email,
+        receiverId: email.receiverId,
+        receiverName: receiver.name,
+        receiverEmail: receiver.email,
+      })
+    })
+  }
+}
+</file>
+
+<file path="test/repositories/in-memory-users-repository.ts">
+import { UsersRepository } from '@/domain/application/repositories/users-repository'
+import { User } from '@/domain/enterprise/entities/user'
+
+export class InMemoryUsersRepository implements UsersRepository {
+  public items: User[] = []
+
+  async findById(id: string) {
+    const user = this.items.find((item) => item.id.toString() === id)
+
+    if (!user) {
+      return null
+    }
+
+    return user
+  }
+
+  async findByEmail(email: string) {
+    const user = this.items.find((item) => item.email === email)
+
+    if (!user) {
+      return null
+    }
+
+    return user
+  }
+
+  async save(user: User): Promise<void> {
+    const itemIndex = this.items.findIndex((item) => item.id === user.id)
+
+    this.items[itemIndex] = user
+  }
+
+  async create(user: User) {
+    this.items.push(user)
+  }
+}
+</file>
+
+<file path="test/setup-e2e.ts">
+import 'dotenv/config'
+
+import { PrismaClient } from '@prisma/client'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { execSync } from 'node:child_process'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { Pool } from 'pg'
+
+const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+})
+
+process.env.JWT_PRIVATE_KEY = Buffer.from(privateKey).toString('base64')
+process.env.JWT_PUBLIC_KEY = Buffer.from(publicKey).toString('base64')
+
+const schemaId = randomUUID()
+
+function generateUniqueDatabaseURL(schemaId: string) {
+  if (!process.env.DATABASE_URL) {
+    throw new Error('Please provide a DATABASE_URL environment variable.')
+  }
+
+  const url = new URL(process.env.DATABASE_URL)
+
+  url.searchParams.set('schema', schemaId)
+
+  return url.toString()
+}
+
+const databaseURL = generateUniqueDatabaseURL(schemaId)
+process.env.DATABASE_URL = databaseURL
+
+beforeAll(async () => {
+  execSync('npx prisma migrate deploy', { stdio: 'ignore' })
+})
+
+afterAll(async () => {
+  const pool = new Pool({ connectionString: databaseURL })
+
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg(pool, { schema: schemaId }),
+  })
+
+  await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schemaId}" CASCADE`)
+  await prisma.$disconnect()
+})
+</file>
+
+<file path=".env.example">
+# URL de conexão com o banco de dados PostgreSQL (configurado no docker-compose.yml)
+DATABASE_URL=""
+
+# Chaves para assinatura do JWT (veja como gerar abaixo)
+JWT_PRIVATE_KEY=""
+JWT_PUBLIC_KEY=""
+
+# Porta da aplicação (opcional, padrão é 3333)
+PORT=3333
+</file>
+
+<file path=".gitignore">
+# compiled output
+/dist
+/dist-test
+/node_modules
+/build
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+
+# Tests
+/coverage
+/.nyc_output
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# temp directory
+.temp
+.tmp
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+/generated/prisma
+
+# Docker
+data
+
+#JWT
+*.key
+</file>
+
+<file path=".prettierrc">
+{
+  "singleQuote": true,
+  "trailingComma": "all",
+  "semi": false,
+  "arrowParens": "always",
+  "printWidth": 80
+}
+</file>
+
+<file path="docker-compose.yml">
+services:
+  postgres:
+    container_name: nest-api-email-ct
+    image: bitnami/postgresql:latest
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: docker
+      POSTGRES_DB: api-email-ct
+      PGDATA: /data/postgres
+    volumes:
+      - ./data/pg:/data/postgres
+</file>
+
+<file path="nest-cli.json">
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "entryFile": "infra/main",
+  "compilerOptions": {
+    "deleteOutDir": true
+  }
+}
+</file>
+
+<file path="package.json">
+{
+  "name": "nest-api-email-ct-junior",
+  "version": "0.0.1",
+  "description": "",
+  "author": "",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19 || ^22.12 || >=24.0"
+  },
+  "overrides": {
+    "multer": "^2.5.0",
+    "path-to-regexp": "^8.4.2"
+  },
+  "scripts": {
+    "build": "nest build",
+    "postinstall": "prisma generate",
+    "typecheck": "tsc -b",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"docs/**/*.md\" README.md AGENTS.md \".agents/**/*.md\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"docs/**/*.md\" README.md AGENTS.md \".agents/**/*.md\"",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "vitest run --config ./vite.config.e2e.ts",
+    "test:e2e:watch": "vitest --config ./vite.config.e2e.ts",
+    "check:fast": "npm run check:architecture && npm run format:check && npm run lint && npm run typecheck && npm test",
+    "check": "npm run check:fast && npm run test:e2e"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/config": "^4.0.2",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/jwt": "^11.0.1",
+    "@nestjs/passport": "^11.0.5",
+    "@nestjs/platform-express": "^11.2.8",
+    "@nestjs/swagger": "^11.4.4",
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.0.0",
+    "argon2": "^0.44.0",
+    "passport-jwt": "^4.0.1",
+    "pg": "^8.21.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "zod": "^4.1.12",
+    "zod-validation-error": "^4.0.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@faker-js/faker": "^10.0.0",
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.0.1",
+    "@swc/core": "^1.13.5",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.19.21",
+    "@types/passport-jwt": "^4.0.1",
+    "@types/pg": "^8.20.0",
+    "@types/supertest": "^6.0.3",
+    "@vitest/coverage-v8": "^3.2.4",
+    "dotenv": "^17.2.3",
+    "eslint": "^9.37.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.4.2",
+    "prisma": "^7.0.0",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.1.4",
+    "ts-loader": "^9.5.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "unplugin-swc": "^1.5.7",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.4"
+  }
+}
+</file>
+
+<file path="prisma.config.ts">
+import "dotenv/config"
+import { defineConfig, env } from "prisma/config"
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  migrations: {
+    path: "prisma/migrations",
+    seed: "tsx prisma/seed.ts",
+  },
+  datasource: {
+    url: env("DATABASE_URL")
+  }
+})
+</file>
+
+<file path="README.md">
+# Email da CT Junior - Base NestJS para Capacitação Continuada
+
+Este repositório é a base técnica da capacitação continuada de Backend da CT Junior. Ele apresenta uma API de e-mails em NestJS para que trainees que já construíram a versão Fastify estudem a arquitetura e, depois, transformem o domínio no Instagram da CT.
+
+O foco é aprender NestJS, Clean Architecture, fundamentos táticos de DDD, testes e uso supervisionado de um harness de IA. Este repositório não é o enunciado final da atividade.
+
+## Fontes de trabalho
+
+- `AGENTS.md`: regras canônicas de arquitetura, agentes e gestão de contexto.
+- `docs/GUIA_CAPACITACAO.md`: progressão pedagógica e transformação Email -> Instagram.
+- `.agents/skills/ct-backend-workflow/SKILL.md`: workflow executável para implementação e revisão.
+- `.airules`: adaptador resumido para ferramentas que consumam esse arquivo.
+- `docs/PROMPT_RECIPES.md`: briefs de tarefa e registros do harness.
+
+## Arquitetura
+
+```text
+src/
+├── core/                    # Entity, UniqueEntityID, Either e erros-base
+├── domain/
+│   ├── enterprise/          # Entidades e value objects puros
+│   └── application/         # Casos de uso e contratos abstratos
+└── infra/                   # NestJS, HTTP, autenticação, Prisma e criptografia
+```
+
+Convenções principais:
+
+1. `core` e `domain/enterprise` não dependem de frameworks.
+2. Casos de uso em `domain/application` usam `@Injectable()` como padrão da CT Junior, mas não conhecem HTTP, Prisma nem `infra`.
+3. Erros esperados retornam `Either`; controllers os traduzem para HTTP.
+4. Testes unitários usam repositórios em memória; testes E2E usam PostgreSQL.
+
+## Stack
+
+- NestJS e TypeScript
+- Prisma ORM e PostgreSQL
+- Zod
+- Vitest e Supertest
+- Argon2
+- Passport JWT com RS256
+
+## Preparação
+
+Requisitos: Node.js 20.19+, 22.12+ ou 24+, npm, Docker e Docker Compose.
+
+```bash
+npm install
+cp .env.example .env
+docker compose up -d
+npx prisma migrate dev
+npm run start:dev
+```
+
+Preencha `JWT_PRIVATE_KEY` e `JWT_PUBLIC_KEY` com um par RSA válido codificado em base64. Os testes E2E geram um par temporário e não dependem das chaves de desenvolvimento.
+
+## Gates
+
+```bash
+npm run check:architecture
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+```
+
+`npm run test:e2e` requer o PostgreSQL do `docker-compose.yml` disponível.
+
+## API de referência
+
+| Método | Rota           | Descrição                         | Acesso      |
+| ------ | -------------- | --------------------------------- | ----------- |
+| POST   | `/user`        | Criar usuário                     | Público     |
+| POST   | `/login`       | Autenticar                        | Público     |
+| GET    | `/my-emails`   | Listar recebidos                  | Autenticado |
+| GET    | `/sent-emails` | Listar enviados                   | Autenticado |
+| POST   | `/email`       | Enviar e-mail                     | Autenticado |
+| GET    | `/email/:id`   | Ler e-mail permitido              | Autenticado |
+| DELETE | `/email/:id`   | Excluir e-mail enviado e não lido | Autenticado |
+| PATCH  | `/my-name`     | Alterar nome                      | Autenticado |
+| PATCH  | `/my-image`    | Alterar foto                      | Autenticado |
+
+## Swagger
+
+O pacote `@nestjs/swagger` permanece instalado, mas o bootstrap não configura a documentação. Implementar `/docs`, Bearer Auth, schemas de entrada e respostas faz parte da capacitação; apenas abrir a UI não conclui a atividade.
+
+## Papel do template
+
+O código de e-mails demonstra o modelo arquitetural. Durante a capacitação, ele deverá ser transformado no Instagram da CT por meio de uma nova modelagem de `User` e `Post`, preservando o contrato de rotas que será definido no PDF da atividade.
+</file>
+
+<file path="tsconfig.base.json">
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2023",
+    "sourceMap": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "strictNullChecks": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitAny": false,
+    "strictBindCallApply": false,
+    "noFallthroughCasesInSwitch": false,
+    "types": ["node"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "test/*": ["./test/*"]
+    }
+  }
+}
+</file>
+
+<file path="tsconfig.build.json">
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "composite": true,
+    "declarationMap": true
+  },
+  "include": ["src/**/*"],
+  "exclude": [
+    "node_modules", 
+    "dist", 
+    "**/*.spec.ts", 
+    "**/*.e2e-spec.ts"
+  ]
+}
+</file>
+
+<file path="tsconfig.json">
+{
+  "files": [],
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "references": [
+    { "path": "./tsconfig.build.json" },
+    { "path": "./tsconfig.spec.json" }
+  ]
+}
+</file>
+
+<file path="tsconfig.spec.json">
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist-test",
+    "composite": true,
+    "types": ["vitest/globals"]
+  },
+  "include": [
+    "src/**/*.spec.ts",
+    "src/**/*.e2e-spec.ts",
+    "test/repositories/**/*.ts",
+    "test/factories/**/*.ts",
+    "test/cryptography/**/*.ts",
+    "test/setup-e2e.ts"
+  ],
+  "references": [
+    { "path": "./tsconfig.build.json" }
+  ]
+}
+</file>
+
+<file path="vite.config.e2e.ts">
+import swc from 'unplugin-swc'
+import { defineConfig } from 'vitest/config'
+import tsConfigPaths from 'vite-tsconfig-paths'
+
+export default defineConfig({
+  test: {
+    include: ['**/*.e2e-spec.ts'],
+    globals: true,
+    root: './',
+    setupFiles: ['./test/setup-e2e.ts'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/dist-test/**'],
+  },
+  plugins: [
+    tsConfigPaths({ projects: ['./tsconfig.base.json'] }),
+    swc.vite({
+      module: { type: 'es6' },
+      // Adicione este bloco 'jsc' para o SWC entender os decorators do NestJS
+      jsc: {
+        parser: {
+          syntax: 'typescript',
+          decorators: true,
+        },
+        transform: {
+          legacyDecorator: true,
+          decoratorMetadata: true,
+        },
+      },
+    }),
+  ],
+})
+</file>
+
+<file path="vite.config.ts">
+import swc from 'unplugin-swc';
+import { defineConfig } from 'vitest/config';
+import tsConfigPaths from 'vite-tsconfig-paths'
+
+export default defineConfig({
+  test: {
+    globals: true,
+    root: './',
+    exclude: ['**/node_modules/**', '**/dist/**', '**/dist-test/**'],
+  },
+  plugins: [
+    tsConfigPaths({ projects: ['./tsconfig.base.json'] }),
+    swc.vite({
+      module: { type: 'es6' },
+      // Adicione este bloco 'jsc' para o SWC entender os decorators do NestJS
+      jsc: {
+        parser: {
+          syntax: 'typescript',
+          decorators: true,
+        },
+        transform: {
+          legacyDecorator: true,
+          decoratorMetadata: true,
+        },
+      },
+    }),
+  ],
+});
+</file>
+
+</files>

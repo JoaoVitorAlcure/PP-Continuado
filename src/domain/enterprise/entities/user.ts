@@ -36,14 +36,14 @@ export class User extends Entity<UserProps> {
 
   static create(
     props: Optional<UserProps, 'profileImage'>,
-    id?: UniqueEntityID
+    id?: UniqueEntityID,
   ) {
     const user = new User(
       {
         ...props,
         profileImage: props.profileImage ?? undefined,
       },
-      id
+      id,
     )
 
     return user

@@ -16,37 +16,41 @@ describe('Update Profile Image', () => {
     await inMemoryUsersRepository.create(
       makeUser(
         {
-          profileImage: 'sem foto',
+          profileImage: 'users/123456/old.png',
         },
-        new UniqueEntityID('123456')
-      )
+        new UniqueEntityID('123456'),
+      ),
     )
 
     const result = await sut.execute({
       userId: '123456',
-      profileImage: 'google.com',
+      profileImageKey: 'users/123456/new.png',
     })
 
     expect(result.isRight()).toBe(true)
-    expect(inMemoryUsersRepository.items[0].profileImage).toEqual('google.com')
+    expect(inMemoryUsersRepository.items[0].profileImage).toEqual(
+      'users/123456/new.png',
+    )
   })
 
   it('should not be able to update another user profile image', async () => {
     await inMemoryUsersRepository.create(
       makeUser(
         {
-          profileImage: 'sem foto',
+          profileImage: 'users/123456/old.png',
         },
-        new UniqueEntityID('123456')
-      )
+        new UniqueEntityID('123456'),
+      ),
     )
 
     const result = await sut.execute({
       userId: 'wrong',
-      profileImage: 'google.com',
+      profileImageKey: 'users/123456/new.png',
     })
 
     expect(result.isLeft()).toBe(true)
-    expect(inMemoryUsersRepository.items[0].profileImage).toEqual('sem foto')
+    expect(inMemoryUsersRepository.items[0].profileImage).toEqual(
+      'users/123456/old.png',
+    )
   })
 })

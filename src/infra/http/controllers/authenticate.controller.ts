@@ -1,9 +1,17 @@
-import { Public } from "@/infra/auth/public";
-import { BadRequestException, Body, Controller, HttpCode, Post, UnauthorizedException, UsePipes } from "@nestjs/common";
-import z, { email } from "zod";
-import { ZodValidationPipe } from "../pipes/zod-validation-pipe";
-import { AuthenticateUserUseCase } from "@/domain/application/use-cases/authenticate-user";
-import { WrongCredentialsError } from "@/domain/application/use-cases/errors/wrong-credentials-error";
+import { Public } from '@/infra/auth/public'
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  UnauthorizedException,
+  UsePipes,
+} from '@nestjs/common'
+import z from 'zod'
+import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
+import { AuthenticateUserUseCase } from '@/domain/application/use-cases/authenticate-user'
+import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
 
 const authenticateBodySchema = z.object({
   email: z.email(),
@@ -15,7 +23,7 @@ type AuthenticateBodySchema = z.infer<typeof authenticateBodySchema>
 @Controller('/login')
 @Public()
 export class AuthenticateController {
-  constructor(private authenticateUser: AuthenticateUserUseCase) { }
+  constructor(private authenticateUser: AuthenticateUserUseCase) {}
 
   @Post()
   @HttpCode(200)

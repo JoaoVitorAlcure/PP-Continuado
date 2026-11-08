@@ -1,6 +1,6 @@
-import { HashComparer } from "@/domain/application/cryptography/hash-comparer"
-import { HashGenerator } from "@/domain/application/cryptography/hash-generator"
-import * as argon2 from "argon2"
+import { HashComparer } from '@/domain/application/cryptography/hash-comparer'
+import { HashGenerator } from '@/domain/application/cryptography/hash-generator'
+import * as argon2 from 'argon2'
 
 export class Argon2Hasher implements HashGenerator, HashComparer {
   async hash(plain: string): Promise<string> {

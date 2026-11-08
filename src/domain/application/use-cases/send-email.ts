@@ -24,8 +24,8 @@ type SendEmailUseCaseResponse = Either<
 export class SendEmailUseCase {
   constructor(
     private emailsRepository: EmailsRepository,
-    private usersRepository: UsersRepository
-  ) { }
+    private usersRepository: UsersRepository,
+  ) {}
 
   async execute({
     title,

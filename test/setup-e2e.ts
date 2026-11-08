@@ -1,10 +1,19 @@
 import 'dotenv/config'
 
-import { PrismaClient } from "@prisma/client";
-import { randomUUID } from 'node:crypto';
-import { execSync } from 'node:child_process';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { Pool } from 'pg';
+import { PrismaClient } from '@prisma/client'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { execSync } from 'node:child_process'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { Pool } from 'pg'
+
+const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+})
+
+process.env.JWT_PRIVATE_KEY = Buffer.from(privateKey).toString('base64')
+process.env.JWT_PUBLIC_KEY = Buffer.from(publicKey).toString('base64')
 
 const schemaId = randomUUID()
 
@@ -24,16 +33,14 @@ const databaseURL = generateUniqueDatabaseURL(schemaId)
 process.env.DATABASE_URL = databaseURL
 
 beforeAll(async () => {
-  execSync('npx prisma migrate deploy')
+  execSync('npx prisma migrate deploy', { stdio: 'ignore' })
 })
-
-console.log('TEST DATABASE_URL:', databaseURL)
 
 afterAll(async () => {
   const pool = new Pool({ connectionString: databaseURL })
 
   const prisma = new PrismaClient({
-    adapter: new PrismaPg(pool, { schema: schemaId }) 
+    adapter: new PrismaPg(pool, { schema: schemaId }),
   })
 
   await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schemaId}" CASCADE`)

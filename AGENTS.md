@@ -8,6 +8,7 @@ O projeto usa Clean Architecture e fundamentos táticos de DDD.
 
 ```text
 infra -> application -> enterprise -> core
+
 ```
 
 Regras obrigatórias:
@@ -44,48 +45,48 @@ Use um único agente por padrão. Delegue apenas quando houver tarefas independe
 
 Exemplos adequados para subagentes:
 
-- um agente levanta impactos no domínio enquanto outro levanta impactos no contrato HTTP;
-- um agente implementa e outro revisa o diff concluído;
-- agentes analisam conjuntos diferentes de testes sem editar os mesmos arquivos.
+* um agente levanta impactos no domínio enquanto outro levanta impactos no contrato HTTP;
+* um agente implementa e outro revisa o diff concluído;
+* agentes analisam conjuntos diferentes de testes sem editar os mesmos arquivos.
 
 Evite subagentes quando:
 
-- a próxima etapa depende diretamente da anterior;
-- a tarefa é curta;
-- dois agentes precisariam alterar os mesmos arquivos;
-- a delegação custaria mais contexto do que o trabalho principal.
+* a próxima etapa depende diretamente da anterior;
+* a tarefa é curta;
+* dois agentes precisariam alterar os mesmos arquivos;
+* a delegação custaria mais contexto do que o trabalho principal.
 
 ### Developer Agent
 
-- Receber tarefa, escopo, arquivos esperados e critérios de aceitação.
-- Produzir um plano curto antes de editar.
-- Implementar a menor fatia completa.
-- Entregar diff e evidências dos testes.
+* Receber tarefa, escopo, arquivos esperados e critérios de aceitação.
+* Produzir um plano curto antes de editar.
+* Implementar a menor fatia completa.
+* Entregar diff e evidências dos testes.
 
 ### Reviewer Agent
 
-- Receber o diff, os requisitos e os resultados dos gates.
-- Não reimplementar a feature durante a primeira revisão.
-- Verificar fronteiras, regras de negócio, testes e contrato HTTP.
-- Emitir `APROVADO` ou uma lista priorizada de ajustes com evidências.
+* Receber o diff, os requisitos e os resultados dos gates.
+* Não reimplementar a feature durante a primeira revisão.
+* Verificar fronteiras, regras de negócio, testes e contrato HTTP.
+* Emitir `APROVADO` ou uma lista priorizada de ajustes com evidências.
 
 ## 4. Gestão de contexto e tokens
 
 Antes de uma tarefa assistida, registre:
 
-- objetivo e critério de aceite;
-- arquivos que podem ser alterados;
-- documentos realmente necessários;
-- decisão de usar um ou mais agentes;
-- orçamento de tokens, quando a ferramenta permitir defini-lo.
+* objetivo e critério de aceite;
+* arquivos que podem ser alterados;
+* documentos realmente necessários;
+* decisão de usar um ou mais agentes;
+* orçamento de tokens, quando a ferramenta permitir defini-lo.
 
 Depois da tarefa, registre:
 
-- agentes usados e justificativa;
-- tentativas/retrabalho;
-- uso de tokens observado, quando disponível;
-- gates executados;
-- decisão humana que não poderia ser delegada.
+* agentes usados e justificativa;
+* tentativas/retrabalho;
+* uso de tokens observado, quando disponível;
+* gates executados;
+* decisão humana que não poderia ser delegada.
 
 O objetivo não é minimizar tokens a qualquer custo. Compare consumo com correção, cobertura, tempo e retrabalho.
 
@@ -115,6 +116,15 @@ npm run lint
 npm run typecheck
 npm test
 npm run test:e2e
+
 ```
 
 O E2E requer PostgreSQL disponível. Se um gate não puder ser executado, declare a limitação; não reporte aprovação completa.
+
+## 7. Convenções operacionais adicionais
+
+* Contrato HTTP e erros: mapear cada `Left` de `Either` para status HTTP explícito e formato de resposta consistente sem vazar detalhes internos.
+* Migrações e ambiente: isolar banco de testes E2E, criar migração apenas quando o schema exigir e declarar limitação se Docker ou PostgreSQL estiverem indisponíveis.
+* Escopo mínimo de log: em tarefas pequenas, manter o registro pós-tarefa em resumo curto de até 3 linhas.
+* Alinhamento do projeto: adaptar o template NestJS e DDD para o domínio do Instagram conforme o guia e o Figma sem alterar as regras base da CT Junior.
+* Fallback de skill: se `.agents/skills/ct-backend-workflow/SKILL.md` não existir no branch, seguir este `AGENTS.md` e registrar a ausência.

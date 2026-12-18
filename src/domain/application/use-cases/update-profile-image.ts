@@ -3,14 +3,17 @@ import { User } from '@/domain/enterprise/entities/user'
 import { UsersRepository } from '../repositories/users-repository'
 import { WrongCredentialsError } from './errors/wrong-credentials-error'
 import { Injectable } from '@nestjs/common'
+import { ImageStorage, ImageFile } from '../storage/image-storage'
+
+export class ProfileImageChangedError extends Error {}
 
 interface UpdateProfileImageUseCaseRequest {
   userId: string
-  profileImageKey: string
+  image: ImageFile
 }
 
 type UpdateProfileImageUseCaseResponse = Either<
-  WrongCredentialsError,
+  WrongCredentialsError | ProfileImageChangedError,
   {
     user: User
   }
@@ -18,11 +21,14 @@ type UpdateProfileImageUseCaseResponse = Either<
 
 @Injectable()
 export class UpdateProfileImageUseCase {
-  constructor(private usersRepository: UsersRepository) {}
+  constructor(
+    private usersRepository: UsersRepository,
+    private storage: ImageStorage,
+  ) {}
 
   async execute({
     userId,
-    profileImageKey,
+    image,
   }: UpdateProfileImageUseCaseRequest): Promise<UpdateProfileImageUseCaseResponse> {
     const user = await this.usersRepository.findById(userId)
 
@@ -30,9 +36,27 @@ export class UpdateProfileImageUseCase {
       return left(new WrongCredentialsError())
     }
 
-    user.profileImage = profileImageKey
-
-    await this.usersRepository.save(user)
+    const previous = user.profileImage ?? null
+    const key = await this.storage.upload(userId, image)
+    let replaced: boolean
+    try {
+      replaced = await this.usersRepository.replaceProfileImage(
+        userId,
+        previous,
+        key,
+      )
+    } catch (error) {
+      await this.storage.delete(key)
+      throw error
+    }
+    if (!replaced) {
+      await this.storage.delete(key)
+      return left(
+        new ProfileImageChangedError('Profile image changed concurrently'),
+      )
+    }
+    user.profileImage = key
+    if (previous) await this.storage.delete(previous)
 
     return right({
       user,

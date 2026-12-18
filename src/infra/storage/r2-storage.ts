@@ -12,6 +12,7 @@ import { ConfigService } from "@nestjs/config";
 import {
   CreateImageUploadUrlRequest,
   ImageStorage,
+  ImageFile,
   ImageUpload,
 } from "@/domain/application/storage/image-storage";
 import { r2EnvSchema } from "@/infra/env";
@@ -42,6 +43,17 @@ export class R2Storage extends ImageStorage {
         secretAccessKey: config.R2_SECRET_ACCESS_KEY,
       },
     });
+  }
+
+  async upload(ownerId: string, image: ImageFile): Promise<string> {
+    const key = `${ownerId}/${randomUUID()}`;
+    await this.client.send(new PutObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      Body: image.bytes,
+      ContentType: image.contentType,
+    }));
+    return key;
   }
 
   async createUploadUrl({

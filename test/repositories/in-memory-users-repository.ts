@@ -33,4 +33,11 @@ export class InMemoryUsersRepository implements UsersRepository {
   async create(user: User) {
     this.items.push(user)
   }
+
+  async replaceProfileImage(id: string, previous: string | null, key: string) {
+    const user = await this.findById(id)
+    if (!user || (user.profileImage ?? null) !== previous) return false
+    user.profileImage = key
+    return true
+  }
 }

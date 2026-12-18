@@ -2,14 +2,18 @@ import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repos
 import { UpdateProfileImageUseCase } from './update-profile-image'
 import { makeUser } from 'test/factories/make-user'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { InMemoryImageStorage } from 'test/storage/in-memory-image-storage'
 
 let inMemoryUsersRepository: InMemoryUsersRepository
 let sut: UpdateProfileImageUseCase
+let storage: InMemoryImageStorage
+const image = { contentType: 'image/png', bytes: new Uint8Array([1]) }
 
 describe('Update Profile Image', () => {
   beforeEach(() => {
     inMemoryUsersRepository = new InMemoryUsersRepository()
-    sut = new UpdateProfileImageUseCase(inMemoryUsersRepository)
+    storage = new InMemoryImageStorage()
+    sut = new UpdateProfileImageUseCase(inMemoryUsersRepository, storage)
   })
 
   it('should be able to update the profile image', async () => {
@@ -22,15 +26,17 @@ describe('Update Profile Image', () => {
       ),
     )
 
+    storage.completeUpload('users/123456/old.png')
     const result = await sut.execute({
       userId: '123456',
-      profileImageKey: 'users/123456/new.png',
+      image,
     })
 
     expect(result.isRight()).toBe(true)
-    expect(inMemoryUsersRepository.items[0].profileImage).toEqual(
-      'users/123456/new.png',
-    )
+    expect([...storage.items]).toEqual([
+      inMemoryUsersRepository.items[0].profileImage,
+    ])
+    expect(storage.items.has('users/123456/old.png')).toBe(false)
   })
 
   it('should not be able to update another user profile image', async () => {
@@ -45,7 +51,7 @@ describe('Update Profile Image', () => {
 
     const result = await sut.execute({
       userId: 'wrong',
-      profileImageKey: 'users/123456/new.png',
+      image,
     })
 
     expect(result.isLeft()).toBe(true)

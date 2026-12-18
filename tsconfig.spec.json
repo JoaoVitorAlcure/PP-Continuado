@@ -9,6 +9,7 @@
     "src/**/*.spec.ts",
     "src/**/*.e2e-spec.ts",
     "test/repositories/**/*.ts",
+    "test/storage/**/*.ts",
     "test/factories/**/*.ts",
     "test/cryptography/**/*.ts",
     "test/setup-e2e.ts"

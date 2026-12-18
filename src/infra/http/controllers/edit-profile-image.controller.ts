@@ -1,51 +1,39 @@
-import z from 'zod'
-import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
 import {
-  BadRequestException,
-  Body,
+  ConflictException,
   Controller,
   HttpCode,
   Patch,
   UnauthorizedException,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common'
 import { UpdateProfileImageUseCase } from '@/domain/application/use-cases/update-profile-image'
+import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
+import type { ImageFile } from '@/domain/application/storage/image-storage'
 import { CurrentUser } from '@/infra/auth/current-user-decorator'
 import type { TokenSchema } from '@/infra/auth/jwt.strategy'
-import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
+import { PhotoInterceptor, PhotoPipe } from '../pipes/profile-or-post-image'
 
-const editProfileImageBodySchema = z.object({
-  profileImageKey: z.string().trim().min(1),
-})
-
-const bodyValidationPipe = new ZodValidationPipe(editProfileImageBodySchema)
-
-type EditProfileImageBodySchema = z.infer<typeof editProfileImageBodySchema>
-
-@Controller('/my-image')
+@Controller('/user')
 export class EditProfileImageController {
   constructor(private editProfileImage: UpdateProfileImageUseCase) {}
 
   @Patch()
   @HttpCode(204)
+  @UseInterceptors(PhotoInterceptor)
   async handle(
-    @Body(bodyValidationPipe) body: EditProfileImageBodySchema,
+    @UploadedFile(PhotoPipe) image: ImageFile,
     @CurrentUser() user: TokenSchema,
   ) {
-    const { profileImageKey } = body
-    const userId = user.sub
     const result = await this.editProfileImage.execute({
-      userId,
-      profileImageKey,
+      userId: user.sub,
+      image,
     })
-
     if (result.isLeft()) {
       const error = result.value
-
-      if (error instanceof WrongCredentialsError) {
+      if (error instanceof WrongCredentialsError)
         throw new UnauthorizedException(error.message)
-      }
-
-      throw new BadRequestException(error)
+      throw new ConflictException(error.message)
     }
   }
 }

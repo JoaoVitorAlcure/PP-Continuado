@@ -9,6 +9,12 @@ import {
 export class InMemoryImageStorage implements ImageStorage {
   items = new Set<string>()
 
+  async upload(ownerId: string): Promise<string> {
+    const key = `${ownerId}/${randomUUID()}`
+    this.items.add(key)
+    return key
+  }
+
   async createUploadUrl({
     ownerId,
     contentType,

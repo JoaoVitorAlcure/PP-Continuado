@@ -9,10 +9,16 @@ export interface ImageUpload {
 }
 
 export abstract class ImageStorage {
+  abstract upload(ownerId: string, image: ImageFile): Promise<string>
   abstract createUploadUrl(
     request: CreateImageUploadUrlRequest,
   ): Promise<ImageUpload>
   abstract exists(key: string): Promise<boolean>
   abstract delete(key: string): Promise<void>
   abstract getPublicUrl(key: string): string
+}
+
+export interface ImageFile {
+  contentType: string
+  bytes: Uint8Array
 }

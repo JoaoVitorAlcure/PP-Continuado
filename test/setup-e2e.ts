@@ -14,6 +14,11 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', {
 
 process.env.JWT_PRIVATE_KEY = Buffer.from(privateKey).toString('base64')
 process.env.JWT_PUBLIC_KEY = Buffer.from(publicKey).toString('base64')
+process.env.R2_ACCOUNT_ID = 'test'
+process.env.R2_ACCESS_KEY_ID = 'test'
+process.env.R2_SECRET_ACCESS_KEY = 'test'
+process.env.R2_BUCKET_NAME = 'test'
+process.env.R2_PUBLIC_URL = 'https://images.test'
 
 const schemaId = randomUUID()
 

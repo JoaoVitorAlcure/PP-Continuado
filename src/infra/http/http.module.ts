@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common'
+import { CreatePostController } from './controllers/create-post.controller'
+import { CreatePostUseCase } from '@/domain/application/use-cases/create-post'
+import { StorageModule } from '../storage/storage.module'
 import { CreateAccountController } from './controllers/create-account.controller'
 import { DataBaseModule } from '../database/database.module'
 import { RegisterUserUseCase } from '@/domain/application/use-cases/register-user'
@@ -11,14 +14,16 @@ import { EditUserNameController } from './controllers/edit-user-name.controller'
 import { UpdateUserNameUseCase } from '@/domain/application/use-cases/update-user-name'
 
 @Module({
-  imports: [DataBaseModule, CryptographyModule],
+  imports: [DataBaseModule, CryptographyModule, StorageModule],
   controllers: [
+    CreatePostController,
     CreateAccountController,
     AuthenticateController,
     EditProfileImageController,
     EditUserNameController,
   ],
   providers: [
+    CreatePostUseCase,
     RegisterUserUseCase,
     AuthenticateUserUseCase,
     UpdateProfileImageUseCase,

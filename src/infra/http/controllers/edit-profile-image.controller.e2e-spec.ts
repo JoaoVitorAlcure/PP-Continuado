@@ -6,8 +6,15 @@ import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import { UserFactory } from 'test/factories/make-user'
 import request from 'supertest'
+import { ImageStorage } from '@/domain/application/storage/image-storage'
+import { InMemoryImageStorage } from 'test/storage/in-memory-image-storage'
 
-describe('Edit Profile Image (E2E)', () => {
+describe('Image uploads (E2E)', () => {
+  const storage = new InMemoryImageStorage()
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL1sAAAAASUVORK5CYII=',
+    'base64',
+  )
   let app: INestApplication
   let prisma: PrismaService
   let userFactory: UserFactory
@@ -17,7 +24,10 @@ describe('Edit Profile Image (E2E)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, DataBaseModule],
       providers: [UserFactory],
-    }).compile()
+    })
+      .overrideProvider(ImageStorage)
+      .useValue(storage)
+      .compile()
 
     app = moduleRef.createNestApplication()
 
@@ -28,7 +38,8 @@ describe('Edit Profile Image (E2E)', () => {
     await app.init()
   })
 
-  test('[PATCH] /my-image', async () => {
+  test('[PATCH] /user', async () => {
+    storage.completeUpload('users/old-profile.png')
     const user = await userFactory.makePrismaUser({
       profileImage: 'users/old-profile.png',
     })
@@ -36,11 +47,9 @@ describe('Edit Profile Image (E2E)', () => {
     const accessToken = jwt.sign({ sub: user.id.toString() })
 
     const response = await request(app.getHttpServer())
-      .patch('/my-image')
+      .patch('/user')
       .set('Authorization', `Bearer ${accessToken}`)
-      .send({
-        profileImageKey: `users/${user.id.toString()}/new-profile.png`,
-      })
+      .attach('foto', png, 'foto.png')
 
     expect(response.statusCode).toBe(204)
 
@@ -50,8 +59,17 @@ describe('Edit Profile Image (E2E)', () => {
       },
     })
 
-    expect(userOnDatabase?.profileImage).toBe(
-      `users/${user.id.toString()}/new-profile.png`,
-    )
+    expect(storage.items.has(userOnDatabase!.profileImage!)).toBe(true)
+    expect(storage.items.has('users/old-profile.png')).toBe(false)
+  })
+
+  test('rejects a mislabeled profile photo', async () => {
+    const user = await userFactory.makePrismaUser()
+    const token = jwt.sign({ sub: user.id.toString() })
+    await request(app.getHttpServer())
+      .patch('/user')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('foto', Buffer.from('text'), 'foto.png')
+      .expect(400)
   })
 })

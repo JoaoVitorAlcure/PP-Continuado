@@ -47,6 +47,14 @@ export class PrismaUsersRepository implements UsersRepository {
     })
   }
 
+  async replaceProfileImage(id: string, previous: string | null, key: string) {
+    const result = await this.prisma.user.updateMany({
+      where: { id, profileImage: previous },
+      data: { profileImage: key },
+    })
+    return result.count === 1
+  }
+
   async create(user: User): Promise<void> {
     const data = PrismaUserMapper.toPrisma(user)
 

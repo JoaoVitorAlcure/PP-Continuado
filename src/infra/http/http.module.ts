@@ -9,17 +9,6 @@ import { EditProfileImageController } from './controllers/edit-profile-image.con
 import { UpdateProfileImageUseCase } from '@/domain/application/use-cases/update-profile-image'
 import { EditUserNameController } from './controllers/edit-user-name.controller'
 import { UpdateUserNameUseCase } from '@/domain/application/use-cases/update-user-name'
-import { SendEmailController } from './controllers/send-email.controller'
-import { SendEmailUseCase } from '@/domain/application/use-cases/send-email'
-import { DeleteEmailController } from './controllers/delete-email.controller'
-import { DeleteEmailUseCase } from '@/domain/application/use-cases/delete-email'
-import { FetchRecentReceivedEmailsController } from './controllers/fetch-recent-received-emails.controller'
-import { FetchRecentReceivedEmailsUseCase } from '@/domain/application/use-cases/fetch-recent-received-emails'
-import { FetchRecentSentEmailsController } from './controllers/fetch-recent-sent-emails.controller'
-import { FetchRecentSentEmailsUseCase } from '@/domain/application/use-cases/fetch-recent-sent-emails'
-import { FetchEmailByIdController } from './controllers/fetch-email-by-id.controller'
-import { FetchEmailByIdUseCase } from '@/domain/application/use-cases/fetch-email-by-id'
-import { FetchEmailDetailsByIdUseCase } from '@/domain/application/use-cases/fetch-email-details-by-id'
 
 @Module({
   imports: [DataBaseModule, CryptographyModule],
@@ -28,23 +17,12 @@ import { FetchEmailDetailsByIdUseCase } from '@/domain/application/use-cases/fet
     AuthenticateController,
     EditProfileImageController,
     EditUserNameController,
-    SendEmailController,
-    DeleteEmailController,
-    FetchRecentReceivedEmailsController,
-    FetchRecentSentEmailsController,
-    FetchEmailByIdController,
   ],
   providers: [
     RegisterUserUseCase,
     AuthenticateUserUseCase,
     UpdateProfileImageUseCase,
     UpdateUserNameUseCase,
-    SendEmailUseCase,
-    DeleteEmailUseCase,
-    FetchRecentReceivedEmailsUseCase,
-    FetchRecentSentEmailsUseCase,
-    FetchEmailByIdUseCase,
-    FetchEmailDetailsByIdUseCase,
   ],
 })
 export class HTTPModule {}

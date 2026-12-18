@@ -6,7 +6,7 @@ import { HashGenerator } from '../cryptography/hash-generator'
 import { Injectable } from '@nestjs/common'
 
 interface RegisterUserUseCaseRequest {
-  name: string
+  username: string
   email: string
   password: string
 }
@@ -26,7 +26,7 @@ export class RegisterUserUseCase {
   ) {}
 
   async execute({
-    name,
+    username,
     email,
     password,
   }: RegisterUserUseCaseRequest): Promise<RegisterUserUseCaseResponse> {
@@ -39,7 +39,7 @@ export class RegisterUserUseCase {
     const hashedPassword = await this.hashGenerator.hash(password)
 
     const user = User.create({
-      name,
+      username,
       email,
       password: hashedPassword,
     })

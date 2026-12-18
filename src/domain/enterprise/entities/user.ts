@@ -1,51 +1,74 @@
-import { Entity } from '@/core/entities/entity'
-import { Optional } from '@/core/entities/types/optional'
-import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { Entity } from "@/core/entities/entity";
+import { Optional } from "@/core/entities/types/optional";
+import { UniqueEntityID } from "@/core/entities/unique-entity-id";
 
 export interface UserProps {
-  name: string
-  email: string
-  password: string
-  profileImage?: string | null
+  username: string;
+  /** @deprecated Use username. */
+  name?: string;
+  email: string;
+  password: string;
+  profileImage?: string | null;
+  createdAt: Date;
 }
 
 export class User extends Entity<UserProps> {
+  get username() {
+    return this.props.username;
+  }
+
+  set username(username: string) {
+    this.props.username = username;
+  }
+
   get name() {
-    return this.props.name
+    return this.username;
   }
 
   set name(name: string) {
-    this.props.name = name
+    this.username = name;
   }
 
   get email() {
-    return this.props.email
+    return this.props.email;
   }
 
   get profileImage() {
-    return this.props.profileImage
+    return this.props.profileImage;
   }
 
   set profileImage(profileImage: string | undefined | null) {
-    this.props.profileImage = profileImage
+    this.props.profileImage = profileImage;
   }
 
   get password() {
-    return this.props.password
+    return this.props.password;
+  }
+
+  get createdAt() {
+    return this.props.createdAt;
   }
 
   static create(
-    props: Optional<UserProps, 'profileImage'>,
+    props:
+      | Optional<UserProps, "createdAt">
+      | (Optional<UserProps, "createdAt" | "username"> & { name: string }),
     id?: UniqueEntityID,
   ) {
-    const user = new User(
+    const username = props.username ?? props.name;
+    if (username === undefined) {
+      throw new TypeError("Username is required");
+    }
+
+    return new User(
       {
-        ...props,
-        profileImage: props.profileImage ?? undefined,
+        username,
+        email: props.email,
+        password: props.password,
+        profileImage: props.profileImage,
+        createdAt: props.createdAt ?? new Date(),
       },
       id,
-    )
-
-    return user
+    );
   }
 }

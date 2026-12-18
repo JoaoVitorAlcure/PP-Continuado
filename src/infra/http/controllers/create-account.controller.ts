@@ -13,7 +13,7 @@ import { UserAlreadyExistsError } from '@/domain/application/use-cases/errors/us
 import { Public } from '@/infra/auth/public'
 
 export const createAccountSchema = z.object({
-  name: z.string().nonempty(),
+  username: z.string().nonempty(),
   email: z.email(),
   password: z.string().min(6),
 })
@@ -28,9 +28,9 @@ export class CreateAccountController {
   @Post()
   @UsePipes(new ZodValidationPipe(createAccountSchema))
   async handle(@Body() body: CreateAccountBodySchema) {
-    const { name, email, password } = body
+    const { username, email, password } = body
     const result = await this.createUser.execute({
-      name,
+      username,
       email,
       password,
     })

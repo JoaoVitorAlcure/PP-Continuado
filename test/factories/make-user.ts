@@ -11,10 +11,10 @@ export function makeUser(
 ) {
   const user = User.create(
     {
-      name: faker.person.fullName(),
       email: faker.internet.email(),
       password: faker.internet.password(),
       ...override,
+      username: override.username ?? override.name ?? faker.internet.username(),
     },
     id,
   )

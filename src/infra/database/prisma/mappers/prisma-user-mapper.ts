@@ -6,7 +6,7 @@ export class PrismaUserMapper {
   static toDomain(raw: PrismaUser): User {
     return User.create(
       {
-        name: raw.name,
+        username: raw.username,
         profileImage: raw.profileImage,
         email: raw.email,
         password: raw.password,
@@ -18,7 +18,7 @@ export class PrismaUserMapper {
   static toPrisma(user: User): Prisma.UserUncheckedCreateInput {
     return {
       id: user.id.toString(),
-      name: user.name,
+      username: user.username,
       profileImage: user.profileImage,
       email: user.email,
       password: user.password,

@@ -30,7 +30,7 @@ describe('Edit User Name (E2E)', () => {
 
   test('[PATCH] /my-name', async () => {
     const user = await userFactory.makePrismaUser({
-      profileImage: 'Old name',
+      username: 'Old name',
     })
 
     const accessToken = jwt.sign({ sub: user.id.toString() })
@@ -50,6 +50,6 @@ describe('Edit User Name (E2E)', () => {
       },
     })
 
-    expect(userOnDatabase?.name).toBe('Carlos Drummond')
+    expect(userOnDatabase?.username).toBe('Carlos Drummond')
   })
 })

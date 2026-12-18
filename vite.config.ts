@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    exclude: ['**/node_modules/**', '**/dist/**', '**/dist-test/**'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/dist-test/**', '.agents/**'],
   },
   plugins: [
     tsConfigPaths({ projects: ['./tsconfig.base.json'] }),

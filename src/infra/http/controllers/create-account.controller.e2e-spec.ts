@@ -22,7 +22,7 @@ describe('Create Account (E2E)', () => {
 
   test('[POST] /user', async () => {
     const response = await request(app.getHttpServer()).post('/user').send({
-      name: 'Fernando Pessoa',
+      username: 'fernandopessoa',
       email: 'fernandopessoa@exemple.com',
       password: '123456',
     })
@@ -35,6 +35,6 @@ describe('Create Account (E2E)', () => {
       },
     })
 
-    expect(userOnDataBase).toBeTruthy()
+    expect(userOnDataBase?.username).toBe('fernandopessoa')
   })
 })

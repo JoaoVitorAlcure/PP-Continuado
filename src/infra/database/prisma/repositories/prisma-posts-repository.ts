@@ -8,6 +8,19 @@ import { PrismaService } from '../prisma.service'
 export class PrismaPostsRepository implements PostsRepository {
   constructor(private prisma: PrismaService) {}
 
+  async updateDescription(id: string, userId: string, description: string) {
+    const result = await this.prisma.post.updateMany({
+      where: { id, userId },
+      data: { description },
+    })
+    return result.count === 1
+  }
+
+  async delete(id: string, userId: string) {
+    const result = await this.prisma.post.deleteMany({ where: { id, userId } })
+    return result.count === 1
+  }
+
   async findById(id: string) {
     const row = await this.prisma.post.findUnique({ where: { id } })
     if (!row) return null

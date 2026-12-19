@@ -1,8 +1,31 @@
 import type { PostsRepository } from '@/domain/application/repositories/posts-repository'
-import type { Post } from '@/domain/enterprise/entities/post'
+import { Post } from '@/domain/enterprise/entities/post'
 
 export class InMemoryPostsRepository implements PostsRepository {
   private readonly posts = new Map<string, Post>()
+
+  async updateDescription(id: string, userId: string, description: string) {
+    const post = this.posts.get(id)
+    if (!post || post.userId.toString() !== userId) return false
+    this.posts.set(
+      id,
+      Post.create(
+        {
+          userId: post.userId,
+          description,
+          createdAt: post.createdAt,
+          photoKey: post.photoKey,
+        },
+        post.id,
+      ),
+    )
+    return true
+  }
+
+  async delete(id: string, userId: string) {
+    if (this.posts.get(id)?.userId.toString() !== userId) return false
+    return this.posts.delete(id)
+  }
 
   async create(post: Post): Promise<void> {
     this.posts.set(post.id.toString(), post)

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common'
+import type { Post as PostRow } from '@prisma/client'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { PostsRepository } from '@/domain/application/repositories/posts-repository'
 import { Post } from '@/domain/enterprise/entities/post'
@@ -23,7 +24,18 @@ export class PrismaPostsRepository implements PostsRepository {
 
   async findById(id: string) {
     const row = await this.prisma.post.findUnique({ where: { id } })
-    if (!row) return null
+    return row ? this.toDomain(row) : null
+  }
+
+  async findMany(userId?: string) {
+    const rows = await this.prisma.post.findMany({
+      where: userId === undefined ? {} : { userId },
+      orderBy: { createdAt: 'desc' },
+    })
+    return rows.map(this.toDomain)
+  }
+
+  private toDomain(row: PostRow) {
     return Post.create(
       {
         userId: new UniqueEntityID(row.userId),

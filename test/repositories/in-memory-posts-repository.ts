@@ -4,6 +4,12 @@ import { Post } from '@/domain/enterprise/entities/post'
 export class InMemoryPostsRepository implements PostsRepository {
   private readonly posts = new Map<string, Post>()
 
+  async findMany(userId?: string) {
+    return Array.from(this.posts.values())
+      .filter((post) => userId === undefined || post.userId.toString() === userId)
+      .sort((first, second) => second.createdAt.getTime() - first.createdAt.getTime())
+  }
+
   async updateDescription(id: string, userId: string, description: string) {
     const post = this.posts.get(id)
     if (!post || post.userId.toString() !== userId) return false

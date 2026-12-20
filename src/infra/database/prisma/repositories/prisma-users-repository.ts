@@ -62,4 +62,8 @@ export class PrismaUsersRepository implements UsersRepository {
       data,
     })
   }
+  async findByUsername(username: string) {
+    const row = await this.prisma.user.findUnique({ where: { username } })
+    return row ? PrismaUserMapper.toDomain(row) : null
+  }
 }

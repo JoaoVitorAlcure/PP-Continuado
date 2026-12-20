@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common'
+import { GetPublicProfileUseCase } from '@/domain/application/use-cases/get-public-profile'
+import { TogglePostLikeUseCase } from '@/domain/application/use-cases/toggle-post-like'
+import { GetPublicProfileController } from './controllers/get-public-profile.controller'
+import { TogglePostLikeController } from './controllers/toggle-post-like.controller'
 import { ListMyPostsUseCase } from '@/domain/application/use-cases/list-my-posts'
 import { ListPostsUseCase } from '@/domain/application/use-cases/list-posts'
 import { ListMyPostsController } from './controllers/list-my-posts.controller'
@@ -23,6 +27,8 @@ import { UpdateUserNameUseCase } from '@/domain/application/use-cases/update-use
 @Module({
   imports: [DataBaseModule, CryptographyModule, StorageModule],
   controllers: [
+    GetPublicProfileController,
+    TogglePostLikeController,
     ListPostsController,
     ListMyPostsController,
     CreatePostController,
@@ -33,6 +39,8 @@ import { UpdateUserNameUseCase } from '@/domain/application/use-cases/update-use
     EditUserNameController,
   ],
   providers: [
+    GetPublicProfileUseCase,
+    TogglePostLikeUseCase,
     ListPostsUseCase,
     ListMyPostsUseCase,
     CreatePostUseCase,

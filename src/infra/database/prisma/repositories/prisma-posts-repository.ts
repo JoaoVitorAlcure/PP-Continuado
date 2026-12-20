@@ -9,6 +9,24 @@ import { PrismaService } from '../prisma.service'
 export class PrismaPostsRepository implements PostsRepository {
   constructor(private prisma: PrismaService) {}
 
+  async toggleLike(postId: string, userId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      // Serialize toggles per post so the returned count matches this toggle.
+      const locked = await tx.post.updateMany({
+        where: { id: postId },
+        data: { id: postId },
+      })
+      if (locked.count === 0) return null
+
+      const pair = { postId, userId }
+      const removed = await tx.postLike.deleteMany({ where: pair })
+      const liked = removed.count === 0
+      if (liked) await tx.postLike.create({ data: pair })
+      const likesCount = await tx.postLike.count({ where: { postId } })
+      return { liked, likesCount }
+    })
+  }
+
   async updateDescription(id: string, userId: string, description: string) {
     const result = await this.prisma.post.updateMany({
       where: { id, userId },

@@ -40,4 +40,7 @@ export class InMemoryUsersRepository implements UsersRepository {
     user.profileImage = key
     return true
   }
+  async findByUsername(username: string) {
+    return this.items.find((user) => user.username === username) ?? null
+  }
 }

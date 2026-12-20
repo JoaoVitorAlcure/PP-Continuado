@@ -3,6 +3,16 @@ import { Post } from '@/domain/enterprise/entities/post'
 
 export class InMemoryPostsRepository implements PostsRepository {
   private readonly posts = new Map<string, Post>()
+  private readonly likes = new Map<string, Set<string>>()
+
+  async toggleLike(postId: string, userId: string) {
+    if (!this.posts.has(postId)) return null
+    const users = this.likes.get(postId) ?? new Set<string>()
+    const liked = !users.delete(userId)
+    if (liked) users.add(userId)
+    this.likes.set(postId, users)
+    return { liked, likesCount: users.size }
+  }
 
   async findMany(userId?: string) {
     return Array.from(this.posts.values())
@@ -30,6 +40,7 @@ export class InMemoryPostsRepository implements PostsRepository {
 
   async delete(id: string, userId: string) {
     if (this.posts.get(id)?.userId.toString() !== userId) return false
+    this.likes.delete(id)
     return this.posts.delete(id)
   }
 

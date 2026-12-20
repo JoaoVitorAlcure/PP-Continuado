@@ -1,6 +1,10 @@
 import { Post } from "@/domain/enterprise/entities/post";
 
 export abstract class PostsRepository {
+  abstract toggleLike(postId: string, userId: string): Promise<{
+    liked: boolean;
+    likesCount: number;
+  } | null>;
   abstract findMany(userId?: string): Promise<Post[]>;
   abstract findById(id: string): Promise<Post | null>;
   abstract create(post: Post): Promise<void>;

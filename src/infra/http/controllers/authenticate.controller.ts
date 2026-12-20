@@ -20,12 +20,25 @@ const authenticateBodySchema = z.object({
 
 type AuthenticateBodySchema = z.infer<typeof authenticateBodySchema>
 
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
+
+@ApiTags('Auth')
 @Controller('/login')
 @Public()
 export class AuthenticateController {
   constructor(private authenticateUser: AuthenticateUserUseCase) {}
 
   @Post()
+  @ApiOperation({ summary: 'Entrar com e-mail e senha' })
+  @ApiBody({ schema: {
+    type: 'object', required: ['email', 'password'],
+    properties: { email: { type: 'string', format: 'email' }, password: { type: 'string', format: 'password' } },
+  } })
+  @ApiResponse({ status: 200, description: 'Token de acesso emitido.', schema: {
+    type: 'object', required: ['access_token'], properties: { access_token: { type: 'string' } },
+  } })
+  @ApiResponse({ status: 400, description: 'Corpo inválido.' })
+  @ApiResponse({ status: 401, description: 'Credenciais inválidas.' })
   @HttpCode(200)
   @UsePipes(new ZodValidationPipe(authenticateBodySchema))
   async handle(@Body() body: AuthenticateBodySchema) {

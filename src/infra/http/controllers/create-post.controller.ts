@@ -15,11 +15,26 @@ import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
 
 const bodySchema = z.object({ descricao: z.string().optional() })
 
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
+
+@ApiTags('Posts')
+@ApiBearerAuth()
 @Controller('/post')
 export class CreatePostController {
   constructor(private createPost: CreatePostUseCase) {}
 
   @Post()
+  @ApiOperation({ summary: 'Publicar uma foto com descrição opcional' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: {
+    type: 'object', required: ['foto'],
+    properties: { foto: { type: 'string', format: 'binary' }, descricao: { type: 'string' } },
+  } })
+  @ApiResponse({ status: 201, description: 'Publicação criada.', schema: {
+    type: 'object', required: ['id'], properties: { id: { type: 'string', format: 'uuid' } },
+  } })
+  @ApiResponse({ status: 400, description: 'Foto ausente ou dados inválidos.' })
+  @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
   @UseInterceptors(PhotoInterceptor)
   async handle(
     @UploadedFile(PhotoPipe) image: ImageFile,

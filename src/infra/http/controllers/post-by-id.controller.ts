@@ -24,6 +24,14 @@ function postException(error: Error) {
     : new NotFoundException(error.message)
 }
 
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
+
+@ApiTags('Posts')
+@ApiBearerAuth()
+@ApiParam({ name: 'id', type: String, format: 'uuid', description: 'ID da publicação.' })
+@ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
+@ApiResponse({ status: 403, description: 'A publicação pertence a outro usuário.' })
+@ApiResponse({ status: 404, description: 'Publicação não encontrada.' })
 @Controller('/post/:id')
 export class PostByIdController {
   constructor(
@@ -32,6 +40,12 @@ export class PostByIdController {
   ) {}
 
   @Patch()
+  @ApiOperation({ summary: 'Editar a descrição de uma publicação própria' })
+  @ApiBody({ schema: {
+    type: 'object', required: ['descricao'], properties: { descricao: { type: 'string' } },
+  } })
+  @ApiResponse({ status: 204, description: 'Descrição atualizada, sem corpo de resposta.' })
+  @ApiResponse({ status: 400, description: 'Descrição ausente ou inválida.' })
   @HttpCode(204)
   async edit(
     @Param('id') id: string,
@@ -47,6 +61,8 @@ export class PostByIdController {
   }
 
   @Delete()
+  @ApiOperation({ summary: 'Excluir uma publicação própria' })
+  @ApiResponse({ status: 200, description: 'Publicação excluída.' })
   @HttpCode(200)
   async remove(@Param('id') id: string, @CurrentUser() user: TokenSchema) {
     const result = await this.deletePost.execute({ id, userId: user.sub })

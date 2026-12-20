@@ -21,11 +21,22 @@ const bodyValidationPipe = new ZodValidationPipe(editUserNameBodySchema)
 
 type EditUserNameBodySchema = z.infer<typeof editUserNameBodySchema>
 
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
+
+@ApiTags('Users')
+@ApiBearerAuth()
 @Controller('/my-name')
 export class EditUserNameController {
   constructor(private editUserName: UpdateUserNameUseCase) {}
 
   @Patch()
+  @ApiOperation({ summary: 'Alterar o nome do usuário autenticado' })
+  @ApiBody({ schema: {
+    type: 'object', required: ['userName'], properties: { userName: { type: 'string', minLength: 1 } },
+  } })
+  @ApiResponse({ status: 204, description: 'Nome atualizado, sem corpo de resposta.' })
+  @ApiResponse({ status: 400, description: 'Nome inválido.' })
+  @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
   @HttpCode(204)
   async handle(
     @Body(bodyValidationPipe) body: EditUserNameBodySchema,

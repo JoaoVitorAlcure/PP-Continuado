@@ -17,6 +17,7 @@ import type { TokenSchema } from '@/infra/auth/jwt.strategy'
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
 
 const editBody = z.object({ descricao: z.string() })
+const postIdPipe = new ZodValidationPipe(z.string().uuid())
 
 function postException(error: Error) {
   return error instanceof NotAllowedError
@@ -48,7 +49,7 @@ export class PostByIdController {
   @ApiResponse({ status: 400, description: 'Descrição ausente ou inválida.' })
   @HttpCode(204)
   async edit(
-    @Param('id') id: string,
+    @Param('id', postIdPipe) id: string,
     @CurrentUser() user: TokenSchema,
     @Body(new ZodValidationPipe(editBody)) body: z.infer<typeof editBody>,
   ) {
@@ -64,7 +65,7 @@ export class PostByIdController {
   @ApiOperation({ summary: 'Excluir uma publicação própria' })
   @ApiResponse({ status: 200, description: 'Publicação excluída.' })
   @HttpCode(200)
-  async remove(@Param('id') id: string, @CurrentUser() user: TokenSchema) {
+  async remove(@Param('id', postIdPipe) id: string, @CurrentUser() user: TokenSchema) {
     const result = await this.deletePost.execute({ id, userId: user.sub })
     if (result.isLeft()) throw postException(result.value)
   }

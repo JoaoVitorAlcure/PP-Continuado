@@ -1,4 +1,6 @@
 import { Controller, HttpCode, NotFoundException, Param, Post } from '@nestjs/common'
+import { z } from 'zod'
+import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
 import { TogglePostLikeUseCase } from '@/domain/application/use-cases/toggle-post-like'
 import { CurrentUser } from '@/infra/auth/current-user-decorator'
 import type { JwtStrategy } from '@/infra/auth/jwt.strategy'
@@ -22,7 +24,7 @@ export class TogglePostLikeController {
   @ApiResponse({ status: 404, description: 'Publicação não encontrada.' })
   @HttpCode(200)
   async handle(
-    @Param('id') postId: string,
+    @Param('id', new ZodValidationPipe(z.string().uuid())) postId: string,
     @CurrentUser() user: Awaited<ReturnType<JwtStrategy['validate']>>,
   ) {
     const result = await this.toggleLike.execute(postId, user.sub)

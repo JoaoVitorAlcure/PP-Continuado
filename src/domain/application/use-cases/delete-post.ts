@@ -23,10 +23,9 @@ export class DeletePostUseCase {
     if (!post) return left(new ResourceNotFoundError())
     if (post.userId.toString() !== userId) return left(new NotAllowedError())
 
-    // Keep the stored key available for retry if storage is unavailable.
-    await this.storage.delete(post.photoKey)
     const deleted = await this.posts.delete(id, userId)
     if (!deleted) return left(new ResourceNotFoundError())
+    await this.storage.delete(post.photoKey)
     return right(null)
   }
 }

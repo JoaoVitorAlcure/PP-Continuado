@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
+import { randomUUID } from 'node:crypto'
 import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
@@ -51,7 +52,8 @@ describe('public profile and likes (E2E)', () => {
   it('serializes simultaneous toggles for the authenticated user', async () => {
     const client = request(app.getHttpServer())
     await client.post(likePath).expect(401)
-    await client.post('/posts/missing/like').set('Authorization', `Bearer ${token}`).expect(404)
+    await client.post('/posts/missing/like').set('Authorization', `Bearer ${token}`).expect(400)
+    await client.post(`/posts/${randomUUID()}/like`).set('Authorization', `Bearer ${token}`).expect(404)
     const toggle = () => client.post(likePath).set('Authorization', `Bearer ${token}`).expect(200)
     const responses = await Promise.all([toggle(), toggle()])
     expect(responses.map((response) => response.body)).toEqual(expect.arrayContaining([

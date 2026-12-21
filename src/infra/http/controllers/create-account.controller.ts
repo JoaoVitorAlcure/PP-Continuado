@@ -15,7 +15,7 @@ import { Public } from '@/infra/auth/public'
 export const createAccountSchema = z.object({
   username: z.string().nonempty(),
   email: z.email(),
-  password: z.string().min(6),
+  password: z.string().min(6).regex(/[^a-zA-Z0-9]/),
 })
 
 type CreateAccountBodySchema = z.infer<typeof createAccountSchema>
@@ -35,7 +35,7 @@ export class CreateAccountController {
     properties: {
       username: { type: 'string', minLength: 1 },
       email: { type: 'string', format: 'email' },
-      password: { type: 'string', format: 'password', minLength: 6 },
+      password: { type: 'string', format: 'password', minLength: 6, pattern: '[^a-zA-Z0-9]' },
     },
   } })
   @ApiResponse({ status: 201, description: 'Conta criada.' })

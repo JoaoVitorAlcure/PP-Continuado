@@ -1,4 +1,6 @@
 import { Controller, Get, NotFoundException, Param } from '@nestjs/common'
+import { z } from 'zod'
+import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
 import { GetPublicProfileUseCase } from '@/domain/application/use-cases/get-public-profile'
 
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
@@ -22,7 +24,7 @@ export class GetPublicProfileController {
   } })
   @ApiResponse({ status: 401, description: 'Token ausente ou inválido.' })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado.' })
-  async handle(@Param('username') username: string) {
+  async handle(@Param('username', new ZodValidationPipe(z.string().min(1))) username: string) {
     const result = await this.getProfile.execute(username)
     if (result.isLeft()) throw new NotFoundException()
     return result.value

@@ -73,14 +73,14 @@ describe('Edit and delete a post', () => {
     )
   })
 
-  it('keeps the post available for retry if storage deletion fails', async () => {
-    vi.spyOn(storage, 'delete').mockRejectedValueOnce(
-      new Error('storage unavailable'),
+  it('preserves the image if deleting the post fails', async () => {
+    vi.spyOn(posts, 'delete').mockRejectedValueOnce(
+      new Error('database unavailable'),
     )
     await expect(remove.execute({ id, userId })).rejects.toThrow(
-      'storage unavailable',
+      'database unavailable',
     )
     expect(await posts.findById(id)).toBe(post)
-    expect((await remove.execute({ id, userId })).isRight()).toBe(true)
+    expect(await storage.exists(photoKey)).toBe(true)
   })
 })

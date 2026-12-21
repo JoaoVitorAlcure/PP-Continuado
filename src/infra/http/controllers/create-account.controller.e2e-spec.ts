@@ -24,7 +24,7 @@ describe('Create Account (E2E)', () => {
     const response = await request(app.getHttpServer()).post('/user').send({
       username: 'fernandopessoa',
       email: 'fernandopessoa@exemple.com',
-      password: '123456',
+      password: '123456!',
     })
 
     expect(response.statusCode).toBe(201)
@@ -36,5 +36,13 @@ describe('Create Account (E2E)', () => {
     })
 
     expect(userOnDataBase?.username).toBe('fernandopessoa')
+  })
+
+  test('rejects a password without a special character', async () => {
+    await request(app.getHttpServer()).post('/user').send({
+      username: 'anotheruser',
+      email: 'another@example.com',
+      password: 'abc123',
+    }).expect(400)
   })
 })

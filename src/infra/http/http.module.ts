@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { GetCurrentUserUseCase } from "@/domain/application/use-cases/get-current-user";
+import { GetMeController } from "./controllers/get-me.controller";
 import { GetPublicProfileUseCase } from "@/domain/application/use-cases/get-public-profile";
 import { TogglePostLikeUseCase } from "@/domain/application/use-cases/toggle-post-like";
 import { GetPublicProfileController } from "./controllers/get-public-profile.controller";
@@ -55,5 +57,3 @@ import { UpdateUserNameUseCase } from "@/domain/application/use-cases/update-use
   ],
 })
 export class HTTPModule {}
-import { GetCurrentUserUseCase } from "@/domain/application/use-cases/get-current-user";
-import { GetMeController } from "./controllers/get-me.controller";

@@ -36,8 +36,13 @@ describe('post listings', () => {
   it('lists posts from all authors, newest first, with public photos', async () => {
     const older = await addPost('first', 1)
     const newer = await addPost('second', 2)
+    posts.authors.set('first', { username: 'alice', profileImage: 'alice-avatar' })
+    posts.authors.set('second', { username: 'bob', profileImage: null })
     expect(await new ListPostsUseCase(posts, storage).execute()).toEqual({
-      posts: [newer, older],
+      posts: [
+        { ...newer, author: { username: 'bob', avatarUrl: null } },
+        { ...older, author: { username: 'alice', avatarUrl: storage.getPublicUrl('alice-avatar') } },
+      ],
     })
   })
 

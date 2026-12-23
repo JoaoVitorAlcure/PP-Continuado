@@ -21,7 +21,15 @@ export class ListPostsUseCase {
   ) {}
 
   async execute() {
-    const posts = await this.posts.findMany()
-    return { posts: posts.map((post) => publicPost(post, this.storage)) }
+    const posts = await this.posts.findManyWithAuthor()
+    return {
+      posts: posts.map(({ post, author }) => ({
+        ...publicPost(post, this.storage),
+        author: {
+          username: author.username,
+          avatarUrl: author.profileImage ? this.storage.getPublicUrl(author.profileImage) : null,
+        },
+      })),
+    }
   }
 }

@@ -2,9 +2,7 @@ import type { ApiBodyOptions } from '@nestjs/swagger'
 
 type BodySchema = Extract<ApiBodyOptions, { schema: unknown }>['schema']
 
-export const postsSchema: BodySchema = {
-  type: 'array',
-  items: {
+const postSchema = {
     type: 'object',
     required: ['id', 'userId', 'description', 'photoUrl', 'createdAt'],
     properties: {
@@ -14,11 +12,39 @@ export const postsSchema: BodySchema = {
       photoUrl: { type: 'string', format: 'uri' },
       createdAt: { type: 'string', format: 'date-time' },
     },
-  },
+}
+
+export const postsSchema: BodySchema = {
+  type: 'array',
+  items: postSchema,
 }
 
 export const postListSchema: BodySchema = {
   type: 'object',
   required: ['posts'],
   properties: { posts: postsSchema },
+}
+
+export const postListWithAuthorsSchema: BodySchema = {
+  ...postListSchema,
+  properties: {
+    posts: {
+      type: 'array',
+      items: {
+        ...postSchema,
+        required: [...postSchema.required, 'author'],
+        properties: {
+          ...postSchema.properties,
+          author: {
+            type: 'object',
+            required: ['username', 'avatarUrl'],
+            properties: {
+              username: { type: 'string' },
+              avatarUrl: { type: 'string', format: 'uri', nullable: true },
+            },
+          },
+        },
+      },
+    },
+  },
 }

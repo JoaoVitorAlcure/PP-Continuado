@@ -53,6 +53,14 @@ export class PrismaPostsRepository implements PostsRepository {
     return rows.map(this.toDomain)
   }
 
+  async findManyWithAuthor() {
+    const rows = await this.prisma.post.findMany({
+      include: { author: { select: { username: true, profileImage: true } } },
+      orderBy: { createdAt: 'desc' },
+    })
+    return rows.map((row) => ({ post: this.toDomain(row), author: row.author }))
+  }
+
   private toDomain(row: PostRow) {
     return Post.create(
       {

@@ -1,8 +1,9 @@
-import type { PostsRepository } from '@/domain/application/repositories/posts-repository'
+import type { PostsRepository, PostWithAuthor } from '@/domain/application/repositories/posts-repository'
 import { Post } from '@/domain/enterprise/entities/post'
 
 export class InMemoryPostsRepository implements PostsRepository {
   private readonly posts = new Map<string, Post>()
+  readonly authors = new Map<string, PostWithAuthor['author']>()
   private readonly likes = new Map<string, Set<string>>()
 
   async toggleLike(postId: string, userId: string) {
@@ -18,6 +19,15 @@ export class InMemoryPostsRepository implements PostsRepository {
     return Array.from(this.posts.values())
       .filter((post) => userId === undefined || post.userId.toString() === userId)
       .sort((first, second) => second.createdAt.getTime() - first.createdAt.getTime())
+  }
+
+  async findManyWithAuthor() {
+    const posts = await this.findMany()
+    return posts.map((post) => {
+      const author = this.authors.get(post.userId.toString())
+      if (!author) throw new Error('Missing post author in test fixture')
+      return { post, author }
+    })
   }
 
   async updateDescription(id: string, userId: string, description: string) {

@@ -30,8 +30,10 @@ describe('GET /posts and /my-posts (E2E)', () => {
 
     const prisma = moduleRef.get(PrismaService)
     const users = moduleRef.get(UserFactory)
-    const ownerId = (await users.makePrismaUser()).id.toString()
-    const otherId = (await users.makePrismaUser()).id.toString()
+    const owner = await users.makePrismaUser({ username: 'alice', profileImage: 'alice-avatar' })
+    const other = await users.makePrismaUser({ username: 'bob' })
+    const ownerId = owner.id.toString()
+    const otherId = other.id.toString()
     ownerToken = moduleRef.get(JwtService).sign({ sub: ownerId })
 
     async function createPost(userId: string, day: number) {
@@ -58,6 +60,12 @@ describe('GET /posts and /my-posts (E2E)', () => {
       .set('Authorization', `Bearer ${ownerToken}`)
       .expect(200)
     expect(response.body.posts).toMatchObject([newest, middle, oldest])
+    const alice = { username: 'alice', avatarUrl: storage.getPublicUrl('alice-avatar') }
+    expect(response.body.posts.map((post: { author: unknown }) => post.author)).toEqual([
+      alice,
+      { username: 'bob', avatarUrl: null },
+      alice,
+    ])
   })
 
   test('GET /my-posts returns only the owner’s posts newest first with public URLs', async () => {
